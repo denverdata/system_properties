@@ -185,11 +185,25 @@ class UniformOrbitalSystem(BasePhysicalSystem):
             self.m2 * self.r_o / (self.m1 + self.m2)
         )
         
-        # Total energy of the system (kinetic + potential)
-        # E = -G*m1*m2/(2*r)  (for circular orbit)
-        self._properties['total_energy'] = (
-            -constants.G * self.m1 * self.m2 / (Decimal('2') * self.r_o)
-        )
+        # For a circular orbit in a 2-body system, we can either:
+        # 1. Add KE and PE: E = KE + PE = 0.5*μ*v² - G*m1*m2/r
+        # 2. Use the virial theorem: E = -K = -PE/2 = -G*m1*m2/(2*r)
+        
+        # Method 1: Direct sum of energies
+        potential = self._properties['potential_energy']
+        kinetic = self._properties['kinetic_energy']
+        total_energy_sum = potential + kinetic
+        
+        # Method 2: Virial theorem (should equal method 1 for circular orbits)
+        virial_energy = -constants.G * self.m1 * self.m2 / (Decimal('2') * self.r_o)
+        
+        # Set total energy using virial theorem (more numerically stable)
+        self._properties['total_energy'] = virial_energy
+        
+        # Verify energy calculation consistency
+        energy_diff = abs(total_energy_sum - virial_energy)
+        if energy_diff > Decimal('1e-10') * abs(virial_energy):
+            print(f"WARNING: Orbital energy calculation discrepancy: direct sum={total_energy_sum}, virial={virial_energy}")
         
         # System density approximation
         system_volume = self._properties['volume']

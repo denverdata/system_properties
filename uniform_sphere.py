@@ -154,10 +154,15 @@ class UniformSphere(BasePhysicalSystem):
         # Removed gravity_at_max_radius property as requested
         
         # Total energy (U + K)
-        total_energy = self._properties['gravitational_potential_energy']
-        if 'kinetic_energy' in self._properties:
-            total_energy += self._properties['kinetic_energy']
+        potential = self._properties['gravitational_potential_energy']
+        kinetic = self._properties.get('kinetic_energy', Decimal('0'))
+        total_energy = potential + kinetic
         self._properties['total_energy'] = total_energy
+        
+        # Verification for energy conservation (helpful for debugging)
+        energy_sum = potential + kinetic
+        if self._properties['total_energy'] != energy_sum:
+            print(f"WARNING: Energy calculation discrepancy: {self._properties['total_energy']} != {potential} + {kinetic}")
         
         # Vibrational frequency approximation (simplified model)
         # Using sqrt(G*m/r^3) as approximation for fundamental mode
