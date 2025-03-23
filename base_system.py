@@ -93,7 +93,7 @@ class BasePhysicalSystem:
         
         # Print if not excluded
         if not exclude_output:
-            # Print input parameters
+            # 1. Print input parameters
             if self._input_params:
                 print(f"\n{self.__class__.__name__} Input Parameters:")
                 print("=" * 40)
@@ -109,15 +109,58 @@ class BasePhysicalSystem:
                         # If conversion fails, use the original value
                         print(f"{formatted_key}: {value}")
             
-            # Print calculated properties
+            # Get all calculated properties
             properties = self.get_properties()
-            
             print(f"\n{self.__class__.__name__} Calculated Properties:")
             print("=" * 40)
-            for key, value in properties.items():
-                # Format the property name with spaces instead of underscores
-                formatted_key = key.replace('_', ' ').title()
-                print(f"{formatted_key}: {value}")
+            
+            # 2. Basic properties
+            basic_properties = ['total_mass', 'mass', 'surface_area', 'volume',
+                               'moment_of_inertia', 'moment_of_inertia_axial',
+                               'moment_of_inertia_diametric', 'density']
+            print("Basic Properties:")
+            for prop in basic_properties:
+                if prop in properties:
+                    formatted_key = prop.replace('_', ' ').title()
+                    print(f"{formatted_key}: {properties[prop]}")
+            
+            # 3. Motion properties
+            motion_properties = ['rotational_frequency', 'orbital_period', 'period', 'angular_velocity']
+            print("\nMotion Properties:")
+            for prop in motion_properties:
+                if prop in properties:
+                    formatted_key = prop.replace('_', ' ').title()
+                    print(f"{formatted_key}: {properties[prop]}")
+            
+            # 4. Gravitational properties
+            gravitational_properties = ['schwarzschild_radius', 'gravitational_time_dilation',
+                                       'gravity_at_max_radius', 'surface_gravity',
+                                       'surface_gravity_body1', 'surface_gravity_body2',
+                                       'gravitational_force']
+            print("\nGravitational Properties:")
+            for prop in gravitational_properties:
+                if prop in properties:
+                    formatted_key = prop.replace('_', ' ').title()
+                    print(f"{formatted_key}: {properties[prop]}")
+            
+            # 5. Energy properties
+            energy_properties = ['potential_energy', 'kinetic_energy', 'total_energy',
+                               'rotational_kinetic_energy', 'gravitational_potential_energy',
+                               'gravitational_binding_energy']
+            print("\nEnergy Properties:")
+            for prop in energy_properties:
+                if prop in properties:
+                    formatted_key = prop.replace('_', ' ').title()
+                    print(f"{formatted_key}: {properties[prop]}")
+            
+            # 6. Harmonic properties
+            harmonic_properties = ['vibrational_frequency']
+            print("\nHarmonic Properties:")
+            for prop in harmonic_properties:
+                if prop in properties:
+                    formatted_key = prop.replace('_', ' ').title()
+                    print(f"{formatted_key}: {properties[prop]}")
+            
             print("=" * 40)
         
         return formatted_properties

@@ -110,6 +110,16 @@ class UniformOrbitalSystem(BasePhysicalSystem):
         # Total mass of the system
         self._properties['total_mass'] = self.m1 + self.m2
         
+        # Surface area approximation (sum of areas of both bodies)
+        self._properties['surface_area'] = (
+            Decimal('4') * constants.PI * (self.r1**2 + self.r2**2)
+        )
+        
+        # Volume approximation (sum of volumes of both bodies)
+        self._properties['volume'] = (
+            Decimal('4') / Decimal('3') * constants.PI * (self.r1**3 + self.r2**3)
+        )
+        
         # Gravitational force between the two bodies (F = G*m1*m2/r^2)
         self._properties['gravitational_force'] = (
             constants.G * self.m1 * self.m2 / (self.r_o * self.r_o)
@@ -132,11 +142,33 @@ class UniformOrbitalSystem(BasePhysicalSystem):
             (constants.G * (self.m1 + self.m2))
         )
         self._properties['orbital_period'] = period_squared.sqrt()
+        self._properties['period'] = self._properties['orbital_period']
+        
+        # Orbital frequency (f = 1/T)
+        self._properties['rotational_frequency'] = Decimal('1') / self._properties['orbital_period']
+        
+        # Angular velocity (ω = 2π/T)
+        self._properties['angular_velocity'] = (
+            Decimal('2') * constants.PI / self._properties['orbital_period']
+        )
         
         # Orbital velocity for circular orbit
         # v = sqrt(G*(m1+m2)/r)
         self._properties['orbital_velocity'] = (
             (constants.G * (self.m1 + self.m2) / self.r_o).sqrt()
+        )
+        
+        # Moment of inertia approximation for the system
+        # I = μ * r_o^2
+        self._properties['moment_of_inertia'] = (
+            self._properties['reduced_mass'] * self.r_o**2
+        )
+        
+        # Kinetic energy of orbital motion
+        # K = 1/2 * μ * v^2
+        self._properties['kinetic_energy'] = (
+            Decimal('0.5') * self._properties['reduced_mass'] *
+            self._properties['orbital_velocity']**2
         )
         
         # Angular momentum (L = μ*r*v)
@@ -159,6 +191,11 @@ class UniformOrbitalSystem(BasePhysicalSystem):
             constants.G * self.m2 / (self.r2 * self.r2)
         )
         
+        # Gravity at max radius (approximation at r_o)
+        self._properties['gravity_at_max_radius'] = (
+            constants.G * (self.m1 + self.m2) / (self.r_o**2)
+        )
+        
         # Barycenter (center of mass) distance from m1
         # r_b1 = (m2*r_o)/(m1+m2)
         self._properties['barycenter_distance_from_body1'] = (
@@ -170,3 +207,30 @@ class UniformOrbitalSystem(BasePhysicalSystem):
         self._properties['total_energy'] = (
             -constants.G * self.m1 * self.m2 / (Decimal('2') * self.r_o)
         )
+        
+        # System density approximation
+        system_volume = self._properties['volume']
+        if system_volume > Decimal('0'):
+            self._properties['density'] = self._properties['total_mass'] / system_volume
+        
+        # Add relativistic properties
+        # Schwarzschild radius for combined mass
+        self._properties['schwarzschild_radius'] = (
+            Decimal('2') * constants.G * self._properties['total_mass'] /
+            (constants.SPEED_OF_LIGHT ** 2)
+        )
+        
+        # Gravitational time dilation at orbital distance
+        time_dilation_factor = Decimal('1') - (
+            Decimal('2') * constants.G * self._properties['total_mass'] /
+            (self.r_o * constants.SPEED_OF_LIGHT ** 2)
+        )
+        # Ensure we don't try to take square root of negative number
+        if time_dilation_factor > Decimal('0'):
+            self._properties['gravitational_time_dilation'] = time_dilation_factor.sqrt()
+        else:
+            self._properties['gravitational_time_dilation'] = Decimal('0')
+        
+        # Vibrational frequency approximation
+        # Using orbital frequency as a proxy for the system's "vibration"
+        self._properties['vibrational_frequency'] = self._properties['rotational_frequency']

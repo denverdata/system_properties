@@ -112,14 +112,17 @@ class UniformSphere(BasePhysicalSystem):
             Decimal('3') / Decimal('5') * constants.G * self.mass * self.mass / self.radius
         )
         
-        # If rotational frequency is provided, calculate rotational properties
+        # Calculate period if rotational frequency is provided
         if self.rotational_frequency is not None:
+            # Period (T = 1/f)
+            self._properties['period'] = Decimal('1') / self.rotational_frequency
+            
             # Angular velocity (ω = 2π * frequency)
             angular_velocity = Decimal('2') * constants.PI * self.rotational_frequency
             self._properties['angular_velocity'] = angular_velocity
             
             # Rotational kinetic energy (E_rot = 1/2 * I * ω^2)
-            self._properties['rotational_kinetic_energy'] = (
+            self._properties['kinetic_energy'] = (
                 Decimal('0.5') * self._properties['moment_of_inertia'] * angular_velocity**2
             )
             
@@ -142,3 +145,34 @@ class UniformSphere(BasePhysicalSystem):
             self._properties['equatorial_tangential_velocity'] = (
                 angular_velocity * self.radius
             )
+        
+        # Add relativistic properties
+        # Schwarzschild radius (r_s = 2GM/c^2)
+        self._properties['schwarzschild_radius'] = (
+            Decimal('2') * constants.G * self.mass / (constants.SPEED_OF_LIGHT ** 2)
+        )
+        
+        # Gravitational time dilation at surface (sqrt(1 - 2GM/(rc^2)))
+        time_dilation_factor = Decimal('1') - (
+            Decimal('2') * constants.G * self.mass / (self.radius * constants.SPEED_OF_LIGHT ** 2)
+        )
+        # Ensure we don't try to take square root of negative number
+        if time_dilation_factor > Decimal('0'):
+            self._properties['gravitational_time_dilation'] = time_dilation_factor.sqrt()
+        else:
+            self._properties['gravitational_time_dilation'] = Decimal('0')
+        
+        # Gravity at maximum radius (surface)
+        self._properties['gravity_at_max_radius'] = self._properties['surface_gravity']
+        
+        # Total energy (U + K)
+        total_energy = self._properties['gravitational_potential_energy']
+        if 'kinetic_energy' in self._properties:
+            total_energy += self._properties['kinetic_energy']
+        self._properties['total_energy'] = total_energy
+        
+        # Vibrational frequency approximation (simplified model)
+        # Using sqrt(G*m/r^3) as approximation for fundamental mode
+        self._properties['vibrational_frequency'] = (
+            (constants.G * self.mass / (self.radius ** 3)).sqrt() / (Decimal('2') * constants.PI)
+        )
