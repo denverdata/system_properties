@@ -67,20 +67,16 @@ class BasePhysicalSystem:
             formatted_properties[key] = self._format_output(value)
         
         return formatted_properties
-    
-    def print_properties(self, exclude_output=False):
+    def get_formatted_properties(self):
         """
-        Print all properties of the system in a formatted way.
+        Get all properties of the system as a dictionary with formatted values.
         
-        Args:
-            exclude_output (bool): If True, does not print output
-            
         Returns:
-            dict: Dictionary of formatted properties
+            dict: Dictionary of property names and their formatted values
         """
+        # Format input parameters
         formatted_properties = {}
         
-        # Format input parameters
         if self._input_params:
             for key, value in self._input_params.items():
                 formatted_key = key.replace('_', ' ').title()
@@ -91,79 +87,40 @@ class BasePhysicalSystem:
             formatted_key = key.replace('_', ' ').title()
             formatted_properties[formatted_key] = self._format_output(value)
         
-        # Print if not excluded
-        if not exclude_output:
-            # 1. Print input parameters
-            if self._input_params:
-                print(f"\n{self.__class__.__name__} Input Parameters:")
-                print("=" * 40)
-                for key, value in self._input_params.items():
-                    # Format the parameter name with spaces instead of underscores
-                    formatted_key = key.replace('_', ' ').title()
-                    # Try to convert the value to Decimal for scientific formatting
-                    try:
-                        decimal_value = utils.to_decimal(value)
-                        formatted_value = self._format_output(decimal_value)
-                        print(f"{formatted_key}: {formatted_value}")
-                    except:
-                        # If conversion fails, use the original value
-                        print(f"{formatted_key}: {value}")
-            
-            # Get all calculated properties
-            properties = self.get_properties()
-            print(f"\n{self.__class__.__name__} Calculated Properties:")
-            print("=" * 40)
-            
-            # 2. Basic properties
-            basic_properties = ['total_mass', 'mass', 'surface_area', 'volume',
-                               'moment_of_inertia', 'moment_of_inertia_axial',
-                               'moment_of_inertia_diametric', 'density']
-            print("Basic Properties:")
-            for prop in basic_properties:
-                if prop in properties:
-                    formatted_key = prop.replace('_', ' ').title()
-                    print(f"{formatted_key}: {properties[prop]}")
-            
-            # 3. Motion properties
-            motion_properties = ['rotational_frequency', 'orbital_period', 'period', 'angular_velocity']
-            print("\nMotion Properties:")
-            for prop in motion_properties:
-                if prop in properties:
-                    formatted_key = prop.replace('_', ' ').title()
-                    print(f"{formatted_key}: {properties[prop]}")
-            
-            # 4. Gravitational properties
-            gravitational_properties = ['schwarzschild_radius', 'gravitational_time_dilation',
-                                       'gravity_at_max_radius', 'surface_gravity',
-                                       'surface_gravity_body1', 'surface_gravity_body2',
-                                       'gravitational_force']
-            print("\nGravitational Properties:")
-            for prop in gravitational_properties:
-                if prop in properties:
-                    formatted_key = prop.replace('_', ' ').title()
-                    print(f"{formatted_key}: {properties[prop]}")
-            
-            # 5. Energy properties
-            energy_properties = ['potential_energy', 'kinetic_energy', 'total_energy',
-                               'rotational_kinetic_energy', 'gravitational_potential_energy',
-                               'gravitational_binding_energy']
-            print("\nEnergy Properties:")
-            for prop in energy_properties:
-                if prop in properties:
-                    formatted_key = prop.replace('_', ' ').title()
-                    print(f"{formatted_key}: {properties[prop]}")
-            
-            # 6. Harmonic properties
-            harmonic_properties = ['vibrational_frequency']
-            print("\nHarmonic Properties:")
-            for prop in harmonic_properties:
-                if prop in properties:
-                    formatted_key = prop.replace('_', ' ').title()
-                    print(f"{formatted_key}: {properties[prop]}")
-            
-            print("=" * 40)
-        
         return formatted_properties
+    
+    def print_properties(self):
+        """
+        Print all properties of the system in a formatted way.
+        """
+        # Print input parameters
+        if self._input_params:
+            print(f"{self.__class__.__name__} Input Parameters:")
+            print("=" * 40)
+            for key, value in self._input_params.items():
+                # Format the parameter name with spaces instead of underscores
+                formatted_key = key.replace('_', ' ').title()
+                # Try to convert the value to Decimal for scientific formatting
+                try:
+                    decimal_value = utils.to_decimal(value)
+                    formatted_value = self._format_output(decimal_value)
+                    print(f"{formatted_key}: {formatted_value}")
+                except:
+                    # If conversion fails, use the original value
+                    print(f"{formatted_key}: {value}")
+        
+        # Get all calculated properties
+        properties = self.get_properties()
+        print(f"{self.__class__.__name__} Calculated Properties:")
+        print("=" * 40)
+        
+        # Print all properties in original order, without grouping
+        for key, value in properties.items():
+            formatted_key = key.replace('_', ' ').title()
+            print(f"{formatted_key}: {value}")
+        
+        print("=" * 40)
+        return self.get_formatted_properties()
         
     def configure_dataset(self, param_name, start_value, end_value, other_props=None):
         """

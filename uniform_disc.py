@@ -104,18 +104,7 @@ class UniformDisc(BasePhysicalSystem):
             Decimal('2') * constants.PI * self.radius * self.thickness
         )
         
-        # Moment of inertia for a uniform disc around its axis (I = 1/2 * m * r^2)
-        self._properties['moment_of_inertia'] = (
-            Decimal('0.5') * self.mass * self.radius**2
-        )
-        # For compatibility
-        self._properties['moment_of_inertia_axial'] = self._properties['moment_of_inertia']
-        
-        # Moment of inertia for a uniform disc around diameter (I = 1/4 * m * r^2 + 1/12 * m * h^2)
-        self._properties['moment_of_inertia_diametric'] = (
-            Decimal('0.25') * self.mass * self.radius**2 +
-            self.mass * self.thickness**2 / Decimal('12')
-        )
+        # (Moment of inertia properties removed as requested)
         
         # Gravitational field at center of faces (approximation for thin disc)
         # g = 2*G*m/(π*r^2) for thin disc at center
@@ -144,13 +133,17 @@ class UniformDisc(BasePhysicalSystem):
             self._properties['angular_velocity'] = angular_velocity
             
             # Rotational kinetic energy (E_rot = 1/2 * I * ω^2)
+            # I = 1/2 * m * r^2 for a disc rotating around its axis
+            moment_of_inertia = Decimal('0.5') * self.mass * self.radius**2
             self._properties['kinetic_energy'] = (
-                Decimal('0.5') * self._properties['moment_of_inertia'] * angular_velocity**2
+                Decimal('0.5') * moment_of_inertia * angular_velocity**2
             )
             
             # Angular momentum (L = I * ω)
+            # I = 1/2 * m * r^2 for a disc rotating around its axis
+            moment_of_inertia = Decimal('0.5') * self.mass * self.radius**2
             self._properties['angular_momentum'] = (
-                self._properties['moment_of_inertia'] * angular_velocity
+                moment_of_inertia * angular_velocity
             )
             
             # Centripetal acceleration at rim (a_c = ω^2 * r)
@@ -185,8 +178,7 @@ class UniformDisc(BasePhysicalSystem):
         else:
             self._properties['gravitational_time_dilation'] = Decimal('0')
         
-        # Gravity at maximum radius (edge)
-        self._properties['gravity_at_max_radius'] = self._properties['gravity_at_edge']
+        # Removed gravity_at_max_radius property as requested
         
         # Total energy (U + K)
         total_energy = self._properties.get('gravitational_potential_energy', Decimal('0'))

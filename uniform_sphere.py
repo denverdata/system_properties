@@ -89,17 +89,9 @@ class UniformSphere(BasePhysicalSystem):
         # Surface area of the sphere (A = 4 * π * r^2)
         self._properties['surface_area'] = Decimal('4') * constants.PI * self.radius**2
         
-        # Surface gravity (g = G*m/r^2)
-        self._properties['surface_gravity'] = constants.G * self.mass / (self.radius**2)
-        
         # Escape velocity (v_esc = sqrt(2*G*m/r))
         self._properties['escape_velocity'] = (
             (Decimal('2') * constants.G * self.mass / self.radius).sqrt()
-        )
-        
-        # Moment of inertia for a solid sphere (I = 2/5 * m * r^2)
-        self._properties['moment_of_inertia'] = (
-            Decimal('2') / Decimal('5') * self.mass * self.radius**2
         )
         
         # Gravitational potential energy at surface (U = -G*m^2/r)
@@ -122,13 +114,17 @@ class UniformSphere(BasePhysicalSystem):
             self._properties['angular_velocity'] = angular_velocity
             
             # Rotational kinetic energy (E_rot = 1/2 * I * ω^2)
+            # I = 2/5 * m * r^2 for a solid sphere
+            moment_of_inertia = Decimal('2') / Decimal('5') * self.mass * self.radius**2
             self._properties['kinetic_energy'] = (
-                Decimal('0.5') * self._properties['moment_of_inertia'] * angular_velocity**2
+                Decimal('0.5') * moment_of_inertia * angular_velocity**2
             )
             
             # Angular momentum (L = I * ω)
+            # I = 2/5 * m * r^2 for a solid sphere
+            moment_of_inertia = Decimal('2') / Decimal('5') * self.mass * self.radius**2
             self._properties['angular_momentum'] = (
-                self._properties['moment_of_inertia'] * angular_velocity
+                moment_of_inertia * angular_velocity
             )
             
             # Centripetal acceleration at equator (a_c = ω^2 * r)
@@ -136,9 +132,12 @@ class UniformSphere(BasePhysicalSystem):
                 angular_velocity**2 * self.radius
             )
             
+            # Calculate surface gravity locally without storing it as a property
+            surface_gravity = constants.G * self.mass / (self.radius**2)
+            
             # Effective gravity at equator (g_eff = g - a_c)
             self._properties['effective_equatorial_gravity'] = (
-                self._properties['surface_gravity'] - self._properties['equatorial_centripetal_acceleration']
+                surface_gravity - self._properties['equatorial_centripetal_acceleration']
             )
             
             # Tangential velocity at equator (v_t = ω * r)
@@ -162,8 +161,7 @@ class UniformSphere(BasePhysicalSystem):
         else:
             self._properties['gravitational_time_dilation'] = Decimal('0')
         
-        # Gravity at maximum radius (surface)
-        self._properties['gravity_at_max_radius'] = self._properties['surface_gravity']
+        # Removed gravity_at_max_radius property as requested
         
         # Total energy (U + K)
         total_energy = self._properties['gravitational_potential_energy']

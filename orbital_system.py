@@ -120,10 +120,7 @@ class UniformOrbitalSystem(BasePhysicalSystem):
             Decimal('4') / Decimal('3') * constants.PI * (self.r1**3 + self.r2**3)
         )
         
-        # Gravitational force between the two bodies (F = G*m1*m2/r^2)
-        self._properties['gravitational_force'] = (
-            constants.G * self.m1 * self.m2 / (self.r_o * self.r_o)
-        )
+        # Removed gravitational_force property as requested
         
         # Reduced mass (μ = m1*m2/(m1+m2))
         self._properties['reduced_mass'] = (
@@ -158,11 +155,7 @@ class UniformOrbitalSystem(BasePhysicalSystem):
             (constants.G * (self.m1 + self.m2) / self.r_o).sqrt()
         )
         
-        # Moment of inertia approximation for the system
-        # I = μ * r_o^2
-        self._properties['moment_of_inertia'] = (
-            self._properties['reduced_mass'] * self.r_o**2
-        )
+        # Removed moment_of_inertia property as requested
         
         # Kinetic energy of orbital motion
         # K = 1/2 * μ * v^2
@@ -182,19 +175,9 @@ class UniformOrbitalSystem(BasePhysicalSystem):
             (Decimal('2') * constants.G * (self.m1 + self.m2) / self.r_o).sqrt()
         )
         
-        # Surface gravity of each body
-        # g = G*m/r^2
-        self._properties['surface_gravity_body1'] = (
-            constants.G * self.m1 / (self.r1 * self.r1)
-        )
-        self._properties['surface_gravity_body2'] = (
-            constants.G * self.m2 / (self.r2 * self.r2)
-        )
+        # Removed surface gravity properties as requested
         
-        # Gravity at max radius (approximation at r_o)
-        self._properties['gravity_at_max_radius'] = (
-            constants.G * (self.m1 + self.m2) / (self.r_o**2)
-        )
+        # Removed gravity_at_max_radius property as requested
         
         # Barycenter (center of mass) distance from m1
         # r_b1 = (m2*r_o)/(m1+m2)
