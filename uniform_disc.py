@@ -106,17 +106,7 @@ class UniformDisc(BasePhysicalSystem):
         
         # (Moment of inertia properties removed as requested)
         
-        # Gravitational field at center of faces (approximation for thin disc)
-        # g = 2*G*m/(π*r^2) for thin disc at center
-        self._properties['gravity_at_face_center'] = (
-            Decimal('2') * constants.G * self.mass / (constants.PI * self.radius**2)
-        )
-        
-        # Gravitational field at edge (approximation)
-        # This is a simplified approximation, real value would require integration
-        self._properties['gravity_at_edge'] = (
-            constants.G * self.mass / (self.radius * self.thickness)
-        )
+        # No gravity fields calculated as requested
         
         # Gravitational potential energy (approximation for a disc)
         self._properties['gravitational_potential_energy'] = (
@@ -146,21 +136,9 @@ class UniformDisc(BasePhysicalSystem):
                 moment_of_inertia * angular_velocity
             )
             
-            # Centripetal acceleration at rim (a_c = ω^2 * r)
-            self._properties['rim_centripetal_acceleration'] = (
-                angular_velocity**2 * self.radius
-            )
+            # Rim-related properties removed as requested
             
-            # Tangential velocity at rim (v_t = ω * r)
-            self._properties['rim_tangential_velocity'] = (
-                angular_velocity * self.radius
-            )
-            
-            # Effective gravity at rim (g_eff = g - a_c)
-            # This is a simplified calculation as the gravity varies across the disc
-            self._properties['effective_rim_gravity'] = (
-                self._properties['gravity_at_edge'] - self._properties['rim_centripetal_acceleration']
-            )
+            # Effective rim gravity calculation removed as requested
         
         # Add relativistic properties
         # Schwarzschild radius (r_s = 2GM/c^2)
@@ -191,3 +169,33 @@ class UniformDisc(BasePhysicalSystem):
         self._properties['vibrational_frequency'] = (
             (constants.G * self.mass / (self.radius * self.thickness**2)).sqrt() / (Decimal('2') * constants.PI)
         )
+    
+    def print_properties(self):
+        """Print the properties of the uniform disc."""
+        # Print a simple header
+        print(f"Properties for {self.__class__.__name__}:")
+        print("=" * 40)
+        
+        # Print input parameters in specific order
+        print(f"Radius: {self._input_params.get('radius', 'N/A')}")
+        print(f"Thickness: {self._input_params.get('thickness', 'N/A')}")
+        print(f"Mass: {self._input_params.get('mass', 'N/A')}")
+        if 'rotational_frequency' in self._input_params:
+            print(f"Rotational Frequency: {self._input_params.get('rotational_frequency', 'N/A')}")
+        
+        # Print calculated properties in specific order
+        property_order = [
+            'volume', 'density', 'surface_area',
+            'gravitational_potential_energy', 'period',
+            'angular_velocity', 'kinetic_energy', 'angular_momentum',
+            'schwarzschild_radius', 'gravitational_time_dilation',
+            'total_energy', 'vibrational_frequency'
+        ]
+        
+        for prop in property_order:
+            if prop in self._properties:
+                formatted_key = prop.replace('_', ' ').title()
+                formatted_value = self._format_output(self._properties[prop])
+                print(f"{formatted_key}: {formatted_value}")
+        
+        print("=" * 40)

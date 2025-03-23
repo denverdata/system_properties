@@ -127,23 +127,7 @@ class UniformSphere(BasePhysicalSystem):
                 moment_of_inertia * angular_velocity
             )
             
-            # Centripetal acceleration at equator (a_c = ω^2 * r)
-            self._properties['equatorial_centripetal_acceleration'] = (
-                angular_velocity**2 * self.radius
-            )
-            
-            # Calculate surface gravity locally without storing it as a property
-            surface_gravity = constants.G * self.mass / (self.radius**2)
-            
-            # Effective gravity at equator (g_eff = g - a_c)
-            self._properties['effective_equatorial_gravity'] = (
-                surface_gravity - self._properties['equatorial_centripetal_acceleration']
-            )
-            
-            # Tangential velocity at equator (v_t = ω * r)
-            self._properties['equatorial_tangential_velocity'] = (
-                angular_velocity * self.radius
-            )
+            # Equatorial properties removed as requested
         
         # Add relativistic properties
         # Schwarzschild radius (r_s = 2GM/c^2)
@@ -174,3 +158,32 @@ class UniformSphere(BasePhysicalSystem):
         self._properties['vibrational_frequency'] = (
             (constants.G * self.mass / (self.radius ** 3)).sqrt() / (Decimal('2') * constants.PI)
         )
+    
+    def print_properties(self):
+        """Print the properties of the uniform sphere."""
+        # Print a simple header
+        print(f"Properties for {self.__class__.__name__}:")
+        print("=" * 40)
+        
+        # Print input parameters in specific order
+        print(f"Radius: {self._input_params.get('radius', 'N/A')}")
+        print(f"Mass: {self._input_params.get('mass', 'N/A')}")
+        if 'rotational_frequency' in self._input_params:
+            print(f"Rotational Frequency: {self._input_params.get('rotational_frequency', 'N/A')}")
+        
+        # Print calculated properties in specific order
+        property_order = [
+            'volume', 'density', 'surface_area', 'escape_velocity',
+            'gravitational_potential_energy', 'gravitational_binding_energy',
+            'period', 'angular_velocity', 'kinetic_energy', 'angular_momentum',
+            'schwarzschild_radius', 'gravitational_time_dilation',
+            'total_energy', 'vibrational_frequency'
+        ]
+        
+        for prop in property_order:
+            if prop in self._properties:
+                formatted_key = prop.replace('_', ' ').title()
+                formatted_value = self._format_output(self._properties[prop])
+                print(f"{formatted_key}: {formatted_value}")
+        
+        print("=" * 40)

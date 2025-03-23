@@ -217,3 +217,35 @@ class UniformOrbitalSystem(BasePhysicalSystem):
         # Vibrational frequency approximation
         # Using orbital frequency as a proxy for the system's "vibration"
         self._properties['vibrational_frequency'] = self._properties['rotational_frequency']
+        
+    def print_properties(self):
+        """Print the properties of the orbital system."""
+        # Print a simple header
+        print(f"Properties for {self.__class__.__name__}:")
+        print("=" * 40)
+        
+        # Print input parameters in specific order
+        print(f"M1: {self._input_params.get('m1', 'N/A')}")
+        print(f"M2: {self._input_params.get('m2', 'N/A')}")
+        print(f"R1: {self._input_params.get('r1', 'N/A')}")
+        print(f"R2: {self._input_params.get('r2', 'N/A')}")
+        print(f"R O: {self._input_params.get('r_o', 'N/A')}")
+        
+        # Print calculated properties in specific order
+        property_order = [
+            'total_mass', 'surface_area', 'volume',
+            'reduced_mass', 'potential_energy', 'orbital_period', 'period',
+            'rotational_frequency', 'angular_velocity', 'orbital_velocity',
+            'kinetic_energy', 'angular_momentum', 'escape_velocity',
+            'barycenter_distance_from_body1', 'total_energy', 'density',
+            'schwarzschild_radius', 'gravitational_time_dilation',
+            'vibrational_frequency'
+        ]
+        
+        for prop in property_order:
+            if prop in self._properties:
+                formatted_key = prop.replace('_', ' ').title()
+                formatted_value = self._format_output(self._properties[prop])
+                print(f"{formatted_key}: {formatted_value}")
+        
+        print("=" * 40)

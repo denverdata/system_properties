@@ -91,36 +91,10 @@ class BasePhysicalSystem:
     
     def print_properties(self):
         """
-        Print all properties of the system in a formatted way.
+        Placeholder for subclass implementation.
+        Each system should override this method with its own implementation.
         """
-        # Print input parameters
-        if self._input_params:
-            print(f"{self.__class__.__name__} Input Parameters:")
-            print("=" * 40)
-            for key, value in self._input_params.items():
-                # Format the parameter name with spaces instead of underscores
-                formatted_key = key.replace('_', ' ').title()
-                # Try to convert the value to Decimal for scientific formatting
-                try:
-                    decimal_value = utils.to_decimal(value)
-                    formatted_value = self._format_output(decimal_value)
-                    print(f"{formatted_key}: {formatted_value}")
-                except:
-                    # If conversion fails, use the original value
-                    print(f"{formatted_key}: {value}")
-        
-        # Get all calculated properties
-        properties = self.get_properties()
-        print(f"{self.__class__.__name__} Calculated Properties:")
-        print("=" * 40)
-        
-        # Print all properties in original order, without grouping
-        for key, value in properties.items():
-            formatted_key = key.replace('_', ' ').title()
-            print(f"{formatted_key}: {value}")
-        
-        print("=" * 40)
-        return self.get_formatted_properties()
+        raise NotImplementedError("Subclasses must implement print_properties()")
         
     def configure_dataset(self, param_name, start_value, end_value, other_props=None):
         """
