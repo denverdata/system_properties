@@ -39,14 +39,70 @@ class UniformOrbitalSystem(BasePhysicalSystem):
         self._store_input_param('r2', r2)
         self._store_input_param('r_o', r_o)
         
-        # Convert all inputs to Decimal
-        self.m1 = self._to_decimal(m1)
-        self.m2 = self._to_decimal(m2)
-        self.r1 = self._to_decimal(r1)
-        self.r2 = self._to_decimal(r2)
-        self.r_o = self._to_decimal(r_o)
+        # Convert all inputs to Decimal and store as private attributes
+        self._m1 = self._to_decimal(m1)
+        self._m2 = self._to_decimal(m2)
+        self._r1 = self._to_decimal(r1)
+        self._r2 = self._to_decimal(r2)
+        self._r_o = self._to_decimal(r_o)
         
         # Calculate and store system properties
+        self._calculate_properties()
+    
+    # Property getters and setters
+    @property
+    def m1(self):
+        """Get the mass of first body."""
+        return self._m1
+        
+    @m1.setter
+    def m1(self, value):
+        """Set the mass of first body and recalculate properties."""
+        self._m1 = self._to_decimal(value)
+        self._calculate_properties()
+        
+    @property
+    def m2(self):
+        """Get the mass of second body."""
+        return self._m2
+        
+    @m2.setter
+    def m2(self, value):
+        """Set the mass of second body and recalculate properties."""
+        self._m2 = self._to_decimal(value)
+        self._calculate_properties()
+        
+    @property
+    def r1(self):
+        """Get the radius of first body."""
+        return self._r1
+        
+    @r1.setter
+    def r1(self, value):
+        """Set the radius of first body and recalculate properties."""
+        self._r1 = self._to_decimal(value)
+        self._calculate_properties()
+        
+    @property
+    def r2(self):
+        """Get the radius of second body."""
+        return self._r2
+        
+    @r2.setter
+    def r2(self, value):
+        """Set the radius of second body and recalculate properties."""
+        self._r2 = self._to_decimal(value)
+        self._calculate_properties()
+        
+    @property
+    def r_o(self):
+        """Get the orbital radius."""
+        return self._r_o
+        
+    @r_o.setter
+    def r_o(self, value):
+        """Set the orbital radius and recalculate properties."""
+        self._r_o = self._to_decimal(value)
         self._calculate_properties()
     
     def _calculate_properties(self):
@@ -72,7 +128,7 @@ class UniformOrbitalSystem(BasePhysicalSystem):
         # Calculate orbital period using Kepler's third law
         # T^2 = (4*π^2*r^3)/(G*(m1+m2))
         period_squared = (
-            Decimal('4') * constants.PI * constants.PI * self.r_o**3 / 
+            Decimal('4') * constants.PI * constants.PI * self.r_o**3 /
             (constants.G * (self.m1 + self.m2))
         )
         self._properties['orbital_period'] = period_squared.sqrt()

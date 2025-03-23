@@ -34,12 +34,46 @@ class UniformSphere(BasePhysicalSystem):
         self._store_input_param('mass', mass)
         self._store_input_param('rotational_frequency', rotational_frequency)
         
-        # Convert all inputs to Decimal
-        self.radius = self._to_decimal(radius)
-        self.mass = self._to_decimal(mass)
-        self.rotational_frequency = None if rotational_frequency is None else self._to_decimal(rotational_frequency)
+        # Convert all inputs to Decimal and store as private attributes
+        self._radius = self._to_decimal(radius)
+        self._mass = self._to_decimal(mass)
+        self._rotational_frequency = None if rotational_frequency is None else self._to_decimal(rotational_frequency)
         
         # Calculate and store system properties
+        self._calculate_properties()
+    
+    # Property getters and setters
+    @property
+    def radius(self):
+        """Get the radius value."""
+        return self._radius
+        
+    @radius.setter
+    def radius(self, value):
+        """Set the radius value and recalculate properties."""
+        self._radius = self._to_decimal(value)
+        self._calculate_properties()
+        
+    @property
+    def mass(self):
+        """Get the mass value."""
+        return self._mass
+        
+    @mass.setter
+    def mass(self, value):
+        """Set the mass value and recalculate properties."""
+        self._mass = self._to_decimal(value)
+        self._calculate_properties()
+        
+    @property
+    def rotational_frequency(self):
+        """Get the rotational frequency value."""
+        return self._rotational_frequency
+        
+    @rotational_frequency.setter
+    def rotational_frequency(self, value):
+        """Set the rotational frequency value and recalculate properties."""
+        self._rotational_frequency = None if value is None else self._to_decimal(value)
         self._calculate_properties()
     
     def _calculate_properties(self):

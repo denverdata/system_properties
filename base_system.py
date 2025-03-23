@@ -52,6 +52,7 @@ class BasePhysicalSystem:
     def _store_input_param(self, name, value):
         """Store an input parameter with its original value."""
         if value is not None:
+            # Store the original string representation
             self._input_params[name] = str(value)
     
     def get_properties(self):
@@ -99,7 +100,14 @@ class BasePhysicalSystem:
                 for key, value in self._input_params.items():
                     # Format the parameter name with spaces instead of underscores
                     formatted_key = key.replace('_', ' ').title()
-                    print(f"{formatted_key}: {value}")
+                    # Try to convert the value to Decimal for scientific formatting
+                    try:
+                        decimal_value = utils.to_decimal(value)
+                        formatted_value = self._format_output(decimal_value)
+                        print(f"{formatted_key}: {formatted_value}")
+                    except:
+                        # If conversion fails, use the original value
+                        print(f"{formatted_key}: {value}")
             
             # Print calculated properties
             properties = self.get_properties()

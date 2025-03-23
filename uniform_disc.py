@@ -36,13 +36,58 @@ class UniformDisc(BasePhysicalSystem):
         self._store_input_param('mass', mass)
         self._store_input_param('rotational_frequency', rotational_frequency)
         
-        # Convert all inputs to Decimal
-        self.radius = self._to_decimal(radius)
-        self.thickness = self._to_decimal(thickness)
-        self.mass = self._to_decimal(mass)
-        self.rotational_frequency = None if rotational_frequency is None else self._to_decimal(rotational_frequency)
+        # Convert all inputs to Decimal and store as private attributes
+        self._radius = self._to_decimal(radius)
+        self._thickness = self._to_decimal(thickness)
+        self._mass = self._to_decimal(mass)
+        self._rotational_frequency = None if rotational_frequency is None else self._to_decimal(rotational_frequency)
         
         # Calculate and store system properties
+        self._calculate_properties()
+    
+    # Property getters and setters
+    @property
+    def radius(self):
+        """Get the radius value."""
+        return self._radius
+        
+    @radius.setter
+    def radius(self, value):
+        """Set the radius value and recalculate properties."""
+        self._radius = self._to_decimal(value)
+        self._calculate_properties()
+        
+    @property
+    def thickness(self):
+        """Get the thickness value."""
+        return self._thickness
+        
+    @thickness.setter
+    def thickness(self, value):
+        """Set the thickness value and recalculate properties."""
+        self._thickness = self._to_decimal(value)
+        self._calculate_properties()
+        
+    @property
+    def mass(self):
+        """Get the mass value."""
+        return self._mass
+        
+    @mass.setter
+    def mass(self, value):
+        """Set the mass value and recalculate properties."""
+        self._mass = self._to_decimal(value)
+        self._calculate_properties()
+        
+    @property
+    def rotational_frequency(self):
+        """Get the rotational frequency value."""
+        return self._rotational_frequency
+        
+    @rotational_frequency.setter
+    def rotational_frequency(self, value):
+        """Set the rotational frequency value and recalculate properties."""
+        self._rotational_frequency = None if value is None else self._to_decimal(value)
         self._calculate_properties()
     
     def _calculate_properties(self):
@@ -55,7 +100,7 @@ class UniformDisc(BasePhysicalSystem):
         
         # Surface area (A = 2*π*r^2 + 2*π*r*h)
         self._properties['surface_area'] = (
-            Decimal('2') * constants.PI * self.radius**2 + 
+            Decimal('2') * constants.PI * self.radius**2 +
             Decimal('2') * constants.PI * self.radius * self.thickness
         )
         
@@ -66,7 +111,7 @@ class UniformDisc(BasePhysicalSystem):
         
         # Moment of inertia for a uniform disc around diameter (I = 1/4 * m * r^2 + 1/12 * m * h^2)
         self._properties['moment_of_inertia_diametric'] = (
-            Decimal('0.25') * self.mass * self.radius**2 + 
+            Decimal('0.25') * self.mass * self.radius**2 +
             self.mass * self.thickness**2 / Decimal('12')
         )
         
