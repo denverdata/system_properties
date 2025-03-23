@@ -204,15 +204,20 @@ class UniformOrbitalSystem(BasePhysicalSystem):
         )
         
         # Gravitational time dilation at orbital distance
-        time_dilation_factor = Decimal('1') - (
-            Decimal('2') * constants.G * self._properties['total_mass'] /
-            (self.r_o * constants.SPEED_OF_LIGHT ** 2)
-        )
-        # Ensure we don't try to take square root of negative number
-        if time_dilation_factor > Decimal('0'):
-            self._properties['gravitational_time_dilation'] = time_dilation_factor.sqrt()
+        time_dilation_term = Decimal('2') * constants.G * self._properties['total_mass'] / (self.r_o * constants.SPEED_OF_LIGHT ** 2)
+        
+        # For precision, avoid subtraction from 1 when the term is very small
+        if time_dilation_term < Decimal('1e-15'):
+            # Use approximation 1 - x/2 for sqrt(1-x) when x is very small
+            self._properties['gravitational_time_dilation'] = Decimal('1') - (time_dilation_term / Decimal('2'))
         else:
-            self._properties['gravitational_time_dilation'] = Decimal('0')
+            time_dilation_factor = Decimal('1') - time_dilation_term
+            # Ensure we don't try to take square root of negative number
+            if time_dilation_factor > Decimal('0'):
+                self._properties['gravitational_time_dilation'] = time_dilation_factor.sqrt()
+            else:
+                # System is inside its own Schwarzschild radius
+                self._properties['gravitational_time_dilation'] = Decimal('0')
         
         # Vibrational frequency approximation
         # Using orbital frequency as a proxy for the system's "vibration"
@@ -220,32 +225,50 @@ class UniformOrbitalSystem(BasePhysicalSystem):
         
     def print_properties(self):
         """Print the properties of the orbital system."""
-        # Print a simple header
-        print(f"Properties for {self.__class__.__name__}:")
-        print("=" * 40)
+        # Print only input properties with no headers
+        print(f"M1: {self._format_output(self._to_decimal(self._input_params.get('m1', '0')))} kg")
+        print(f"M2: {self._format_output(self._to_decimal(self._input_params.get('m2', '0')))} kg")
+        print(f"R1: {self._format_output(self._to_decimal(self._input_params.get('r1', '0')))} m")
+        print(f"R2: {self._format_output(self._to_decimal(self._input_params.get('r2', '0')))} m")
+        print(f"R_o: {self._format_output(self._to_decimal(self._input_params.get('r_o', '0')))} m")
         
-        # Print input parameters in specific order
-        print(f"M1: {self._input_params.get('m1', 'N/A')}")
-        print(f"M2: {self._input_params.get('m2', 'N/A')}")
-        print(f"R1: {self._input_params.get('r1', 'N/A')}")
-        print(f"R2: {self._input_params.get('r2', 'N/A')}")
-        print(f"R O: {self._input_params.get('r_o', 'N/A')}")
+        # Basic properties
+        if 'total_mass' in self._properties:
+            print(f"Total Mass: {self._format_output(self._properties['total_mass'])} kg")
+        if 'surface_area' in self._properties:
+            print(f"Surface Area: {self._format_output(self._properties['surface_area'])} m²")
+        if 'volume' in self._properties:
+            print(f"Volume: {self._format_output(self._properties['volume'])} m³")
+        if 'moment_of_inertia' in self._properties:
+            print(f"Moment Of Inertia: {self._format_output(self._properties['moment_of_inertia'])} kg·m²")
+        if 'density' in self._properties:
+            print(f"Density: {self._format_output(self._properties['density'])} kg/m³")
         
-        # Print calculated properties in specific order
-        property_order = [
-            'total_mass', 'surface_area', 'volume',
-            'reduced_mass', 'potential_energy', 'orbital_period', 'period',
-            'rotational_frequency', 'angular_velocity', 'orbital_velocity',
-            'kinetic_energy', 'angular_momentum', 'escape_velocity',
-            'barycenter_distance_from_body1', 'total_energy', 'density',
-            'schwarzschild_radius', 'gravitational_time_dilation',
-            'vibrational_frequency'
-        ]
+        # Motion properties
+        if 'rotational_frequency' in self._properties:
+            print(f"Frequency: {self._format_output(self._properties['rotational_frequency'])} Hz")
+        if 'period' in self._properties:
+            print(f"Period: {self._format_output(self._properties['period'])} s")
+        if 'angular_velocity' in self._properties:
+            print(f"Angular Velocity: {self._format_output(self._properties['angular_velocity'])} rad/s")
         
-        for prop in property_order:
-            if prop in self._properties:
-                formatted_key = prop.replace('_', ' ').title()
-                formatted_value = self._format_output(self._properties[prop])
-                print(f"{formatted_key}: {formatted_value}")
+        # Gravitational properties
+        if 'schwarzschild_radius' in self._properties:
+            print(f"Schwarzschild Radius: {self._format_output(self._properties['schwarzschild_radius'])} m")
+        if 'gravitational_time_dilation' in self._properties:
+            time_dilation = self._properties['gravitational_time_dilation']
+            print(f"Gravitational Time Dilation: {time_dilation:.50e} (dimensionless)")
+        if 'gravity_at_max_radius' in self._properties:
+            print(f"Gravity At Max Radius: {self._format_output(self._properties['gravity_at_max_radius'])} m/s²")
         
-        print("=" * 40)
+        # Energy properties - always show in this order
+        if 'potential_energy' in self._properties:
+            print(f"Total Potential Energy: {self._format_output(self._properties['potential_energy'])} J")
+        if 'kinetic_energy' in self._properties:
+            print(f"Total Kinetic Energy: {self._format_output(self._properties['kinetic_energy'])} J")
+        if 'total_energy' in self._properties:
+            print(f"Total Energy: {self._format_output(self._properties['total_energy'])} J")
+        
+        # Harmonic properties
+        if 'vibrational_frequency' in self._properties:
+            print(f"Vibrational Frequency: {self._format_output(self._properties['vibrational_frequency'])} Hz")

@@ -140,20 +140,27 @@ discs = [
 
 def main():
     print("Starting system objects experiment...")
-    print("\n=== ORBITAL SYSTEMS ===")
+    
+    # Orbital systems
     for i, system in enumerate(orbital_systems):
-        print(f"\n--- Orbital System #{i+1} ---")
+        print(f"\nOrbital System #{i+1}")
+        print("=" * 40)
         system.print_properties()
+        print("=" * 40)
         
-    print("\n=== UNIFORM SPHERES ===")
+    # Uniform spheres
     for i, sphere in enumerate(spheres):
-        print(f"\n--- Sphere #{i+1} ---")
+        print(f"\nSphere #{i+1}")
+        print("=" * 40)
         sphere.print_properties()
+        print("=" * 40)
         
-    print("\n=== UNIFORM DISCS ===")
+    # Uniform discs
     for i, disc in enumerate(discs):
-        print(f"\n--- Disc #{i+1} ---")
+        print(f"\nDisc #{i+1}")
+        print("=" * 40)
         disc.print_properties()
+        print("=" * 40)
     
     # === EXPERIMENTS YOU CAN TRY ===
     # 1. Modify object properties and observe changes:
