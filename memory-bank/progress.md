@@ -25,7 +25,9 @@ This file tracks the project's progress using a task list format.
 
 ## Current Tasks
 
-* Complete - All core tasks are now implemented and tested
+* Design and implement data series generation for physical properties (planned for next release)
+* Remove default console output in favor of configurable output methods
+* Add CSV export functionality for generated data series
 
 ## Next Steps
 
@@ -35,3 +37,5 @@ This file tracks the project's progress using a task list format.
 * Add unit tests for validation against known physics problems
 * Explore handling for non-uniform systems as a potential expansion
 * Add visualization capabilities for the physical systems
+* Support for 3+ parameter variations
+* Integrate with plotting libraries

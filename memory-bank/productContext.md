@@ -19,6 +19,8 @@ This file provides a high-level overview of the project and the expected product
 * Maximum precision calculations using high precision constants
 * Scientific notation output format (e.g., 1.2345678e-6)
 * Full Newtonian or Keplerian equations for all calculations
+* Configurable data series generation with single or dual parameter variation
+* CSV output functionality for data analysis and visualization
 
 ## Overall Architecture
 
@@ -26,6 +28,8 @@ This file provides a high-level overview of the project and the expected product
 * Object-oriented design with instantiable system classes
 * High precision calculation modules
 * Property calculation and output functions
+
+*2025-03-23 02:36:20 - Updated key features to include data series generation and CSV output functionality*
 
 ---
 *2025-03-23 01:17:20 - Added project goals, key features, and architectural overview based on projectBrief.md*
