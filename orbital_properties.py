@@ -3,15 +3,16 @@
 Orbital System Properties Calculator.
 
 This script creates a UniformOrbitalSystem object with specified masses, radii,
-and orbital radius, then displays its physical properties.
+orbital radius, and optional rotational frequencies, then displays its physical properties.
 
 Usage:
-    python orbital_properties.py mass1=1000 mass2=100 radius1=10 radius2=5 radius_o=100
+    python orbital_properties.py mass1=1000 mass2=100 radius1=10 radius2=5 radius_o=100 [rfreq1=0.1] [rfreq2=0.2]
 
 Note:
     - mass1, mass2 are masses in kilograms
     - radius1, radius2 are radii in meters
     - radius_o is orbital radius (distance between centers) in meters
+    - rfreq1, rfreq2 are optional rotational frequencies of the bodies in hertz
 """
 
 import sys
@@ -45,9 +46,9 @@ def main():
     """Main entry point for the script."""
     # Skip the script name in sys.argv[0]
     args = sys.argv[1:]
-    
     if not args:
-        print("Usage: python orbital_properties.py mass1=1000 mass2=100 radius1=10 radius2=5 radius_o=100")
+        print("Usage: python orbital_properties.py mass1=1000 mass2=100 radius1=10 radius2=5 radius_o=100 [rfreq1=0.1] [rfreq2=0.2]")
+        sys.exit(1)
         sys.exit(1)
     
     # Parse the arguments
@@ -74,6 +75,10 @@ def main():
         print("Error: 'radius_o' parameter is required (orbital radius in meters)")
         sys.exit(1)
     
+    # Get optional parameters with defaults
+    rfreq1 = params.get('rfreq1', 0)
+    rfreq2 = params.get('rfreq2', 0)
+    
     # Create the orbital system
     orbital_system = UniformOrbitalSystem(
         m1=params['mass1'],
@@ -81,6 +86,8 @@ def main():
         r1=params['radius1'],
         r2=params['radius2'],
         r_o=params['radius_o'],
+        rfreq1=rfreq1,
+        rfreq2=rfreq2,
         name="Orbital System from CLI parameters"
     )
     
