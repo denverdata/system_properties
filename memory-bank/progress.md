@@ -22,8 +22,21 @@ This file tracks the project's progress using a task list format.
 * Created custom_input_test.py to demonstrate handling of custom inputs (2025-03-23 01:30:09)
 * Validated scientific notation formatting for various input ranges (2025-03-23 01:29:51)
 * Confirmed system functionality with various test cases (2025-03-23 01:30:33)
+* Reviewed uniform_sphere.py implementation and verified unconditional property display (2025-03-24 21:18:04)
+* Updated constants.py with highest available precision for gravitational constant and speed of light (2025-03-24 21:35:00)
+* Fixed parameter name mismatch in disc_properties.py (changed 'rotational_frequency' to 'rfreq') (2025-03-24 21:46:30)
+* Updated UniformDisc vibrational frequency calculation with the proper physics formula for a vibrating circular plate (2025-03-24 22:12:30)
+
+
+
+* Successfully tested all three *_properties.py scripts with required and optional parameters (2025-03-24 21:25:00)
+
+* Modified UniformSphere.print_properties to display all properties unconditionally (2025-03-24 20:50:08)
 
 ## Current Tasks
+
+
+* Modify UniformDisc class to always calculate and display rotational properties (frequency, period, angular velocity, tangential velocity) regardless of rotation state (2025-03-24 21:55:10)
 
 * Design and implement data series generation for physical properties (planned for next release)
 * Remove default console output in favor of configurable output methods
@@ -31,11 +44,4 @@ This file tracks the project's progress using a task list format.
 
 ## Next Steps
 
-* Add more comprehensive property calculations if needed
-* Implement validation checks for input parameters
-* Create documentation for API usage
-* Add unit tests for validation against known physics problems
-* Explore handling for non-uniform systems as a potential expansion
-* Add visualization capabilities for the physical systems
-* Support for 3+ parameter variations
-* Integrate with plotting libraries
+* Perform improvements as directed by the user

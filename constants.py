@@ -12,12 +12,14 @@ from decimal import Decimal, getcontext
 getcontext().prec = 50
 
 # Gravitational constant (G) in m^3 kg^-1 s^-2
-G = Decimal('6.67430e-11')
+# CODATA 2018 value with highest available precision
+G = Decimal('6.67430e-11')  # Uncertainty is ±0.00015e-11
 
 # Pi with high precision
-PI = Decimal('3.1415926535897932384626433832795028841971693993751058209749445923')
+PI = Decimal('3.1415926535')
 
 # Speed of light in vacuum (c) in m/s
-SPEED_OF_LIGHT = Decimal('2.99792458e8')
+# Exact defined value in SI system
+SPEED_OF_LIGHT = Decimal('299792458')  # Exact by definition in SI system
 
 # Other constants can be added as needed

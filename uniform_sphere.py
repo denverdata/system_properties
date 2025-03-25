@@ -111,35 +111,31 @@ class UniformSphere(BasePhysicalSystem):
             -constants.G * self.mass * self.mass / self.radius
         )
         
-        # Gravitational binding energy (Ω = 3/5 * G*m^2/r)
-        self._properties['gravitational_binding_energy'] = (
-            Decimal('3') / Decimal('5') * constants.G * self.mass * self.mass / self.radius
+        # NOTE: Gravitational binding energy calculation removed.
+        # DO NOT ADD BACK the gravitational binding energy calculation.
+        
+        # Always calculate rotational properties, using zero if no frequency
+        freq = Decimal('0') if self.rotational_frequency is None else self.rotational_frequency
+        
+        # Period (T = 1/f)
+        self._properties['period'] = Decimal('0') if freq == Decimal('0') else Decimal('1') / freq
+        
+        # Angular velocity (ω = 2π * frequency)
+        angular_velocity = Decimal('2') * constants.PI * freq
+        self._properties['angular_velocity'] = angular_velocity
+        
+        # Rotational kinetic energy (E_rot = 1/2 * I * ω^2)
+        # I = 2/5 * m * r^2 for a solid sphere
+        moment_of_inertia = Decimal('2') / Decimal('5') * self.mass * self.radius**2
+        self._properties['kinetic_energy'] = (
+            Decimal('0.5') * moment_of_inertia * angular_velocity**2
         )
         
-        # Calculate period if rotational frequency is provided
-        if self.rotational_frequency is not None:
-            # Period (T = 1/f)
-            self._properties['period'] = Decimal('1') / self.rotational_frequency
-            
-            # Angular velocity (ω = 2π * frequency)
-            angular_velocity = Decimal('2') * constants.PI * self.rotational_frequency
-            self._properties['angular_velocity'] = angular_velocity
-            
-            # Rotational kinetic energy (E_rot = 1/2 * I * ω^2)
-            # I = 2/5 * m * r^2 for a solid sphere
-            moment_of_inertia = Decimal('2') / Decimal('5') * self.mass * self.radius**2
-            self._properties['kinetic_energy'] = (
-                Decimal('0.5') * moment_of_inertia * angular_velocity**2
-            )
-            
-            # Angular momentum (L = I * ω)
-            # I = 2/5 * m * r^2 for a solid sphere
-            moment_of_inertia = Decimal('2') / Decimal('5') * self.mass * self.radius**2
-            self._properties['angular_momentum'] = (
-                moment_of_inertia * angular_velocity
-            )
-            
-            # Equatorial properties removed as requested
+        # Angular momentum (L = I * ω)
+        # I = 2/5 * m * r^2 for a solid sphere
+        self._properties['angular_momentum'] = (
+            moment_of_inertia * angular_velocity
+        )
         
         # Add relativistic properties
         # Schwarzschild radius (r_s = 2GM/c^2)
@@ -190,50 +186,34 @@ class UniformSphere(BasePhysicalSystem):
         # Print input properties with no headers
         print(f"Radius: {self._format_output(self._to_decimal(self._input_params.get('radius', '0')))} m")
         print(f"Mass: {self._format_output(self._to_decimal(self._input_params.get('mass', '0')))} kg")
-        if 'rotational_frequency' in self._input_params and self._input_params['rotational_frequency'] != 'None':
-            print(f"Frequency: {self._format_output(self._to_decimal(self._input_params.get('rotational_frequency', '0')))} Hz")
+        print(f"Frequency: {self._format_output(self._to_decimal(self._input_params.get('rotational_frequency', '0')))} Hz")
         
         # Basic properties
-        if 'surface_area' in self._properties:
-            print(f"Surface Area: {self._format_output(self._properties['surface_area'])} m²")
-        if 'volume' in self._properties:
-            print(f"Volume: {self._format_output(self._properties['volume'])} m³")
-        if 'moment_of_inertia' in self._properties:
-            print(f"Moment Of Inertia: {self._format_output(self._properties['moment_of_inertia'])} kg·m²")
-        if 'density' in self._properties:
-            print(f"Density: {self._format_output(self._properties['density'])} kg/m³")
+        print(f"Surface Area: {self._format_output(self._properties.get('surface_area', Decimal('0')))} m²")
+        print(f"Volume: {self._format_output(self._properties.get('volume', Decimal('0')))} m³")
+        print(f"Moment Of Inertia: {self._format_output(self._properties.get('moment_of_inertia', Decimal('0')))} kg·m²")
+        print(f"Density: {self._format_output(self._properties.get('density', Decimal('0')))} kg/m³")
         
         # Motion properties
-        if 'rotational_frequency' in self._properties:
-            print(f"Frequency: {self._format_output(self._properties['rotational_frequency'])} Hz")
-        if 'period' in self._properties:
-            print(f"Period: {self._format_output(self._properties['period'])} s")
-        if 'angular_velocity' in self._properties:
-            print(f"Angular Velocity: {self._format_output(self._properties['angular_velocity'])} rad/s")
+        print(f"Frequency: {self._format_output(self._properties.get('rotational_frequency', Decimal('0')))} Hz")
+        print(f"Period: {self._format_output(self._properties.get('period', Decimal('0')))} s")
+        print(f"Angular Velocity: {self._format_output(self._properties.get('angular_velocity', Decimal('0')))} rad/s")
         
         # Gravitational properties
-        if 'schwarzschild_radius' in self._properties:
-            print(f"Schwarzschild Radius: {self._format_output(self._properties['schwarzschild_radius'])} m")
-        if 'gravitational_time_dilation' in self._properties:
-            time_dilation = self._properties['gravitational_time_dilation']
-            print(f"Gravitational Time Dilation: {time_dilation:.50e} (dimensionless)")
-        if 'gravity_at_max_radius' in self._properties:
-            print(f"Gravity At Max Radius: {self._format_output(self._properties['gravity_at_max_radius'])} m/s²")
-        if 'surface_gravity' in self._properties:
-            print(f"Surface Gravity: {self._format_output(self._properties['surface_gravity'])} m/s²")
+        print(f"Schwarzschild Radius: {self._format_output(self._properties.get('schwarzschild_radius', Decimal('0')))} m")
+        time_dilation = self._properties.get('gravitational_time_dilation', Decimal('0'))
+        print(f"Gravitational Time Dilation: {time_dilation:.50e} (dimensionless)")
+        print(f"Gravity At Max Radius: {self._format_output(self._properties.get('gravity_at_max_radius', Decimal('0')))} m/s²")
+        print(f"Surface Gravity: {self._format_output(self._properties.get('surface_gravity', Decimal('0')))} m/s²")
         
         # Energy properties - always show in this order
-        if 'gravitational_potential_energy' in self._properties:
-            print(f"Total Potential Energy: {self._format_output(self._properties['gravitational_potential_energy'])} J")
-        if 'kinetic_energy' in self._properties:
-            print(f"Total Kinetic Energy: {self._format_output(self._properties['kinetic_energy'])} J")
-        if 'total_energy' in self._properties:
-            print(f"Total Energy: {self._format_output(self._properties['total_energy'])} J")
+        print(f"Total Potential Energy: {self._format_output(self._properties.get('gravitational_potential_energy', Decimal('0')))} J")
+        print(f"Total Kinetic Energy: {self._format_output(self._properties.get('kinetic_energy', Decimal('0')))} J")
+        print(f"Total Energy: {self._format_output(self._properties.get('total_energy', Decimal('0')))} J")
         
         # Additional energy properties
-        if 'gravitational_binding_energy' in self._properties:
-            print(f"Gravitational Binding Energy: {self._format_output(self._properties['gravitational_binding_energy'])} J")
+        # NOTE: Gravitational binding energy output removed.
+        # DO NOT ADD BACK the gravitational binding energy output.
         
         # Harmonic properties
-        if 'vibrational_frequency' in self._properties:
-            print(f"Vibrational Frequency: {self._format_output(self._properties['vibrational_frequency'])} Hz")
+        print(f"Vibrational Frequency: {self._format_output(self._properties.get('vibrational_frequency', Decimal('0')))} Hz")

@@ -7,13 +7,13 @@ and displays its physical properties.
 
 Usage:
     python sphere_properties.py mass=1000 radius=10
-    python sphere_properties.py mass=1000 radius=10 rotational_frequency=0.1
+    python sphere_properties.py mass=1000 radius=10 freq=0.1
 
 Note:
     - mass is in kilograms
     - radius is in meters
-    - rotational_frequency is in hertz (optional)
-    - omit rotational_frequency or set it to 0 for a non-rotating sphere
+    - freq is in hertz (optional)
+    - omit freq or set it to 0 for a non-rotating sphere
 """
 
 import sys
@@ -50,7 +50,7 @@ def main():
     
     if not args:
         print("Usage: python sphere_properties.py mass=1000 radius=10")
-        print("Optional: rotational_frequency=<value>")
+        print("Optional initial frequency: freq=<value>")
         sys.exit(1)
     
     # Parse the arguments
@@ -66,8 +66,8 @@ def main():
         sys.exit(1)
     
     # Create the sphere
-    # Handle rotational_frequency specially - if it's 0 or not provided, set it to None
-    rotational_freq = params.get('rotational_frequency')
+    # Handle initial rotational frequency - if it's 0 or not provided, set it to None
+    rotational_freq = params.get('freq')
     if rotational_freq == 0:
         rotational_freq = None
 

@@ -18,7 +18,7 @@ class UniformDisc(BasePhysicalSystem):
     and optional rotation, following Newtonian physics.
     """
     
-    def __init__(self, radius, thickness, mass, rotational_frequency=None, name=None):
+    def __init__(self, radius, thickness, mass, rfreq=0, name=None):
         """
         Initialize a uniform disc.
         
@@ -26,7 +26,7 @@ class UniformDisc(BasePhysicalSystem):
             radius: Radius of the disc (m)
             thickness: Thickness of the disc (m)
             mass: Mass of the disc (kg)
-            rotational_frequency: Optional rotational frequency (Hz)
+            rfreq: Optional initial rotational frequency (Hz)
             name: Optional name for the disc object
         """
         super().__init__()
@@ -41,13 +41,13 @@ class UniformDisc(BasePhysicalSystem):
         self._store_input_param('radius', radius)
         self._store_input_param('thickness', thickness)
         self._store_input_param('mass', mass)
-        self._store_input_param('rotational_frequency', rotational_frequency)
+        self._store_input_param('rfreq', rfreq)
         
         # Convert all inputs to Decimal and store as private attributes
         self._radius = self._to_decimal(radius)
         self._thickness = self._to_decimal(thickness)
         self._mass = self._to_decimal(mass)
-        self._rotational_frequency = None if rotational_frequency is None else self._to_decimal(rotational_frequency)
+        self._rfreq = None if rfreq is None else self._to_decimal(rfreq)
         
         # Calculate and store system properties
         self._calculate_properties()
@@ -87,14 +87,14 @@ class UniformDisc(BasePhysicalSystem):
         self._calculate_properties()
         
     @property
-    def rotational_frequency(self):
+    def rfreq(self):
         """Get the rotational frequency value."""
-        return self._rotational_frequency
+        return self._rfreq
         
-    @rotational_frequency.setter
-    def rotational_frequency(self, value):
+    @rfreq.setter
+    def rfreq(self, value):
         """Set the rotational frequency value and recalculate properties."""
-        self._rotational_frequency = None if value is None else self._to_decimal(value)
+        self._rfreq = None if value is None else self._to_decimal(value)
         self._calculate_properties()
     
     def _calculate_properties(self):
@@ -116,39 +116,41 @@ class UniformDisc(BasePhysicalSystem):
         # I = (1/2) * m * r²
         self._properties['moment_of_inertia'] = Decimal('0.5') * self.mass * self.radius**2
         
-        # No gravity fields calculated as requested
         
         # Gravitational potential energy (approximation for a disc)
         self._properties['gravitational_potential_energy'] = (
             -constants.G * self.mass * self.mass / self.radius
         )
         
-        # If rotational frequency is provided, calculate rotational properties
-        if self.rotational_frequency is not None:
-            # Period (T = 1/f)
-            self._properties['period'] = Decimal('1') / self.rotational_frequency
-            
-            # Angular velocity (ω = 2π * frequency)
-            angular_velocity = Decimal('2') * constants.PI * self.rotational_frequency
-            self._properties['angular_velocity'] = angular_velocity
-            
-            # Rotational kinetic energy (E_rot = 1/2 * I * ω^2)
-            # I = 1/2 * m * r^2 for a disc rotating around its axis
-            moment_of_inertia = Decimal('0.5') * self.mass * self.radius**2
-            self._properties['kinetic_energy'] = (
-                Decimal('0.5') * moment_of_inertia * angular_velocity**2
-            )
-            
-            # Angular momentum (L = I * ω)
-            # I = 1/2 * m * r^2 for a disc rotating around its axis
-            moment_of_inertia = Decimal('0.5') * self.mass * self.radius**2
-            self._properties['angular_momentum'] = (
-                moment_of_inertia * angular_velocity
-            )
-            
-            # Rim-related properties removed as requested
-            
-            # Effective rim gravity calculation removed as requested
+        # Always calculate rotational properties, using 0 as default when rfreq is None
+        rotational_freq = Decimal('0') if self.rfreq is None else self.rfreq
+        self._properties['rotational_frequency'] = rotational_freq
+        
+        # Rotational period (T = 1/f)
+        # For zero frequency, set to infinity (or a very large number for practical use)
+        if rotational_freq == Decimal('0'):
+            self._properties['rotational_period'] = Decimal('0')  # Representing "undefined" for zero rotation
+        else:
+            self._properties['rotational_period'] = Decimal('1') / rotational_freq
+        
+        # Rotational angular velocity (ω = 2π * frequency)
+        rotational_angular_velocity = Decimal('2') * constants.PI * rotational_freq
+        self._properties['rotational_angular_velocity'] = rotational_angular_velocity
+        
+        # Rotational tangential velocity at edge (v = r * ω)
+        rotational_tangential_velocity = self.radius * rotational_angular_velocity
+        self._properties['rotational_tangential_velocity'] = rotational_tangential_velocity
+        
+        # Rotational kinetic energy (E_rot = 1/2 * I * ω^2)
+        moment_of_inertia = Decimal('0.5') * self.mass * self.radius**2
+        self._properties['kinetic_energy'] = (
+            Decimal('0.5') * moment_of_inertia * rotational_angular_velocity**2
+        )
+        
+        # Angular momentum (L = I * ω)
+        self._properties['angular_momentum'] = (
+            moment_of_inertia * rotational_angular_velocity
+        )
         
         # Add relativistic properties
         # Schwarzschild radius (r_s = 2GM/c^2)
@@ -160,18 +162,14 @@ class UniformDisc(BasePhysicalSystem):
         time_dilation_term = Decimal('2') * constants.G * self.mass / (self.radius * constants.SPEED_OF_LIGHT ** 2)
         
         # For precision, avoid subtraction from 1 when the term is very small
-        if time_dilation_term < Decimal('1e-15'):
-            # Use approximation 1 - x/2 for sqrt(1-x) when x is very small
-            self._properties['gravitational_time_dilation'] = Decimal('1') - (time_dilation_term / Decimal('2'))
+        time_dilation_factor = Decimal('1') - time_dilation_term
+        # Ensure we don't try to take square root of negative number
+        if time_dilation_factor > Decimal('0'):
+            self._properties['gravitational_time_dilation'] = time_dilation_factor.sqrt()
         else:
-            time_dilation_factor = Decimal('1') - time_dilation_term
-            # Ensure we don't try to take square root of negative number
-            if time_dilation_factor > Decimal('0'):
-                self._properties['gravitational_time_dilation'] = time_dilation_factor.sqrt()
-            else:
-                # Object is inside its own Schwarzschild radius
-                self._properties['gravitational_time_dilation'] = Decimal('0')
-        
+            # Object is inside its own Schwarzschild radius
+            self._properties['gravitational_time_dilation'] = Decimal('0')
+    
         # Removed gravity_at_max_radius property as requested
         
         # Total energy (U + K)
@@ -179,16 +177,14 @@ class UniformDisc(BasePhysicalSystem):
         kinetic = self._properties.get('kinetic_energy', Decimal('0'))
         total_energy = potential + kinetic
         self._properties['total_energy'] = total_energy
+    
+        # Vibrational frequency calculation
+        # f = (1/2π) * sqrt(G*m/(r*h^2))
         
-        # Verification for energy conservation (helpful for debugging)
-        energy_sum = potential + kinetic
-        if self._properties['total_energy'] != energy_sum:
-            print(f"WARNING: Energy calculation discrepancy: {self._properties['total_energy']} != {potential} + {kinetic}")
-        
-        # Vibrational frequency approximation (simplified model)
-        # Using sqrt(G*m/(r*h^2)) as a rough approximation for the fundamental mode
+        # Calculate the vibrational frequency
         self._properties['vibrational_frequency'] = (
-            (constants.G * self.mass / (self.radius * self.thickness**2)).sqrt() / (Decimal('2') * constants.PI)
+            (constants.G * self.mass / (self.radius * self.thickness**2)).sqrt() /
+            (Decimal('2') * constants.PI)
         )
     
     def print_properties(self):
@@ -200,48 +196,29 @@ class UniformDisc(BasePhysicalSystem):
         print(f"Radius: {self._format_output(self._to_decimal(self._input_params.get('radius', '0')))} m")
         print(f"Thickness: {self._format_output(self._to_decimal(self._input_params.get('thickness', '0')))} m")
         print(f"Mass: {self._format_output(self._to_decimal(self._input_params.get('mass', '0')))} kg")
-        if 'rotational_frequency' in self._input_params and self._input_params['rotational_frequency'] != 'None':
-            print(f"Frequency: {self._format_output(self._to_decimal(self._input_params.get('rotational_frequency', '0')))} Hz")
+        print(f"Rotational Frequency: {self._format_output(self._to_decimal(self._input_params.get('rfreq', '0')))} Hz")
         
         # Basic properties
-        if 'surface_area' in self._properties:
-            print(f"Surface Area: {self._format_output(self._properties['surface_area'])} m²")
-        if 'volume' in self._properties:
-            print(f"Volume: {self._format_output(self._properties['volume'])} m³")
-        if 'moment_of_inertia' in self._properties:
-            print(f"Moment Of Inertia: {self._format_output(self._properties['moment_of_inertia'])} kg·m²")
-        if 'moment_of_inertia_axial' in self._properties:
-            print(f"Moment Of Inertia Axial: {self._format_output(self._properties['moment_of_inertia_axial'])} kg·m²")
-        if 'moment_of_inertia_diametric' in self._properties:
-            print(f"Moment Of Inertia Diametric: {self._format_output(self._properties['moment_of_inertia_diametric'])} kg·m²")
-        if 'density' in self._properties:
-            print(f"Density: {self._format_output(self._properties['density'])} kg/m³")
+        print(f"Surface Area: {self._format_output(self._properties.get('surface_area', Decimal('0')))} m²")
+        print(f"Volume: {self._format_output(self._properties.get('volume', Decimal('0')))} m³")
+        print(f"Moment Of Inertia: {self._format_output(self._properties.get('moment_of_inertia', Decimal('0')))} kg·m²")
+        print(f"Density: {self._format_output(self._properties.get('density', Decimal('0')))} kg/m³")
         
-        # Motion properties
-        if 'rotational_frequency' in self._properties:
-            print(f"Frequency: {self._format_output(self._properties['rotational_frequency'])} Hz")
-        if 'period' in self._properties:
-            print(f"Period: {self._format_output(self._properties['period'])} s")
-        if 'angular_velocity' in self._properties:
-            print(f"Angular Velocity: {self._format_output(self._properties['angular_velocity'])} rad/s")
+        # Rotational properties - always display
+        print(f"Rotational Period: {self._format_output(self._properties.get('rotational_period', Decimal('0')))} s")
+        print(f"Rotational Angular Velocity: {self._format_output(self._properties.get('rotational_angular_velocity', Decimal('0')))} rad/s")
+        print(f"Rotational Tangential Velocity: {self._format_output(self._properties.get('rotational_tangential_velocity', Decimal('0')))} m/s")
         
         # Gravitational properties
-        if 'schwarzschild_radius' in self._properties:
-            print(f"Schwarzschild Radius: {self._format_output(self._properties['schwarzschild_radius'])} m")
-        if 'gravitational_time_dilation' in self._properties:
-            time_dilation = self._properties['gravitational_time_dilation']
-            print(f"Gravitational Time Dilation: {time_dilation:.50e} (dimensionless)")
-        if 'gravity_at_max_radius' in self._properties:
-            print(f"Gravity At Max Radius: {self._format_output(self._properties['gravity_at_max_radius'])} m/s²")
+        print(f"Schwarzschild Radius: {self._format_output(self._properties.get('schwarzschild_radius', Decimal('0')))} m")
+        time_dilation = self._properties.get('gravitational_time_dilation', Decimal('0'))
+        print(f"Gravitational Time Dilation: {time_dilation:.50e} (dimensionless)")
+        print(f"Gravity At Max Radius: {self._format_output(self._properties.get('gravity_at_max_radius', Decimal('0')))} m/s²")
         
         # Energy properties - always show in this order
-        if 'gravitational_potential_energy' in self._properties:
-            print(f"Total Potential Energy: {self._format_output(self._properties['gravitational_potential_energy'])} J")
-        if 'kinetic_energy' in self._properties:
-            print(f"Total Kinetic Energy: {self._format_output(self._properties['kinetic_energy'])} J")
-        if 'total_energy' in self._properties:
-            print(f"Total Energy: {self._format_output(self._properties['total_energy'])} J")
+        print(f"Total Potential Energy: {self._format_output(self._properties['gravitational_potential_energy'])} J")
+        print(f"Total Kinetic Energy: {self._format_output(self._properties['kinetic_energy'])} J")
+        print(f"Total Energy: {self._format_output(self._properties['total_energy'])} J")
         
         # Harmonic properties
-        if 'vibrational_frequency' in self._properties:
-            print(f"Vibrational Frequency: {self._format_output(self._properties['vibrational_frequency'])} Hz")
+        print(f"Vibrational Frequency: {self._format_output(self._properties['vibrational_frequency'])} Hz")
