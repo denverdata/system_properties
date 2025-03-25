@@ -20,7 +20,8 @@ orbital_systems = [
         m2=1,  # Moon mass (kg)
         r1=1,   # Earth radius (m)
         r2=0.1,   # Moon radius (m)
-        r_o=10    # Average Earth-Moon distance (m)
+        r_o=10,    # Average Earth-Moon distance (m)
+        name="Earth-Moon System"
     ),
     
     # Sun-Earth system (approximate values)
@@ -29,7 +30,8 @@ orbital_systems = [
         m2=5.97e24,  # Earth mass (kg)
         r1=6.96e8,   # Sun radius (m)
         r2=6.37e6,   # Earth radius (m)
-        r_o=1.50e11   # Average Sun-Earth distance (m)
+        r_o=1.50e11,   # Average Sun-Earth distance (m)
+        name="Sun-Earth System"
     ),
     
     # Binary star system (hypothetical)
@@ -38,7 +40,8 @@ orbital_systems = [
         m2=1.5e30,   # Star 2 mass (kg)
         r1=7.0e8,    # Star 1 radius (m)
         r2=6.0e8,    # Star 2 radius (m)
-        r_o=5.0e10    # Orbital separation (m)
+        r_o=5.0e10,    # Orbital separation (m)
+        name="Binary Star System"
     )
 ]
 
@@ -48,42 +51,48 @@ spheres = [
     UniformSphere(
         radius=6.37e6,     # Earth radius (m)
         mass=5.97e24,      # Earth mass (kg)
-        rotational_frequency=1.16e-5  # ~1 rotation per day (Hz)
+        rotational_frequency=1.16e-5,  # ~1 rotation per day (Hz)
+        name="Earth-like Planet"
     ),
     
     # Neutron star (compact object)
     UniformSphere(
         radius=1.0e4,      # 10 km radius (m)
         mass=2.0e30,       # ~Solar mass (kg)
-        rotational_frequency=100.0  # Fast rotation (Hz)
+        rotational_frequency=100.0,  # Fast rotation (Hz)
+        name="Neutron Star"
     ),
     
     # Asteroid (no rotation)
     UniformSphere(
         radius=5.0e3,      # 5 km radius (m)
         mass=7.0e13,       # (kg)
-        rotational_frequency=None  # No rotation
+        rotational_frequency=None,  # No rotation
+        name="Asteroid"
     ),
 
     #simple classic example
     UniformSphere(
         radius=1,
         mass=1,
-        rotational_frequency=1  # 1 (Hz)
+        rotational_frequency=1,  # 1 (Hz)
+        name="Simple Classic Sphere"
     ),
 
     #isometrically scaled classic example
     UniformSphere(
         radius=1,
         mass=1,
-        rotational_frequency=1  # 1 (Hz)
+        rotational_frequency=1,  # 1 (Hz)
+        name="Isometrically Scaled Sphere"
     ),
 
     #homothetically scaled classic example
     UniformSphere(
         radius=1,
         mass=1,
-        rotational_frequency=1  # 1 (Hz)
+        rotational_frequency=1,  # 1 (Hz)
+        name="Homothetically Scaled Sphere"
     ),
 ]
 
@@ -94,7 +103,8 @@ discs = [
         radius=1.0e8,       # 100,000 km radius (m)
         thickness=1.0e6,     # 1,000 km thickness (m)
         mass=1.0e26,         # (kg)
-        rotational_frequency=0.001  # (Hz)
+        rotational_frequency=0.001,  # (Hz)
+        name="Accretion Disc"
     ),
     
     # Galaxy-like disc (very thin)
@@ -102,7 +112,8 @@ discs = [
         radius=5.0e20,       # ~50,000 light years (m)
         thickness=1.0e18,     # ~100 light years (m)
         mass=1.0e41,         # ~Milky Way mass (kg)
-        rotational_frequency=1.0e-15  # Very slow rotation (Hz)
+        rotational_frequency=1.0e-15,  # Very slow rotation (Hz)
+        name="Galaxy-like Disc"
     ),
     
     # Protoplanetary disc (no rotation specified)
@@ -110,7 +121,8 @@ discs = [
         radius=1.0e13,       # ~100 AU (m)
         thickness=1.0e11,     # (m)
         mass=2.0e30,         # ~Solar mass (kg)
-        rotational_frequency=None  # No rotation specified
+        rotational_frequency=None,  # No rotation specified
+        name="Protoplanetary Disc"
     ),
 
     # Classic disc
@@ -118,7 +130,8 @@ discs = [
         radius=2,               #m
         thickness=1,            # (m)
         mass=10,                #kg
-        rotational_frequency=1  # 1 hz
+        rotational_frequency=1,  # 1 hz
+        name="Classic Disc"
     ),
 
     # isometric Classic disc
@@ -126,7 +139,8 @@ discs = [
         radius=4,               #m
         thickness=2,            # (m)
         mass=80,                #kg
-        rotational_frequency=1  # 1 hz
+        rotational_frequency=1,  # 1 hz
+        name="Isometric Classic Disc"
     ),
 
     # homothetic classic disc
@@ -134,7 +148,8 @@ discs = [
         radius=1,               #m
         thickness=0.5,          # (m)
         mass=10,                #kg
-        rotational_frequency=1  # 1 hz
+        rotational_frequency=1,  # 1 hz
+        name="Homothetic Classic Disc"
     )
 ]
 

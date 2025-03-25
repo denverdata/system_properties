@@ -18,7 +18,7 @@ class UniformSphere(BasePhysicalSystem):
     and optional rotation, following Newtonian physics.
     """
     
-    def __init__(self, radius, mass, rotational_frequency=None):
+    def __init__(self, radius, mass, rotational_frequency=None, name=None):
         """
         Initialize a uniform sphere.
         
@@ -26,8 +26,15 @@ class UniformSphere(BasePhysicalSystem):
             radius: Radius of the sphere (m)
             mass: Mass of the sphere (kg)
             rotational_frequency: Optional rotational frequency (Hz)
+            name: Optional name for the sphere object
         """
         super().__init__()
+        
+        # Set default name based on class description
+        if name is not None:
+            self.name = name
+        else:
+            self.name = "Uniform Sphere"
         
         # Store input parameters
         self._store_input_param('radius', radius)
@@ -88,6 +95,11 @@ class UniformSphere(BasePhysicalSystem):
         
         # Surface area of the sphere (A = 4 * π * r^2)
         self._properties['surface_area'] = Decimal('4') * constants.PI * self.radius**2
+        
+        # Moment of inertia about axis of least resistance
+        # For a uniform sphere, this is through the center
+        # I = (2/5) * m * r²
+        self._properties['moment_of_inertia'] = Decimal('2') / Decimal('5') * self.mass * self.radius**2
         
         # Escape velocity (v_esc = sqrt(2*G*m/r))
         self._properties['escape_velocity'] = (
@@ -172,7 +184,10 @@ class UniformSphere(BasePhysicalSystem):
     
     def print_properties(self):
         """Print the properties of the uniform sphere."""
-        # Print only input properties with no headers
+        # Print the name first
+        print(f"Name: {self.name}")
+        
+        # Print input properties with no headers
         print(f"Radius: {self._format_output(self._to_decimal(self._input_params.get('radius', '0')))} m")
         print(f"Mass: {self._format_output(self._to_decimal(self._input_params.get('mass', '0')))} kg")
         if 'rotational_frequency' in self._input_params and self._input_params['rotational_frequency'] != 'None':

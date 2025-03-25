@@ -18,7 +18,7 @@ class UniformDisc(BasePhysicalSystem):
     and optional rotation, following Newtonian physics.
     """
     
-    def __init__(self, radius, thickness, mass, rotational_frequency=None):
+    def __init__(self, radius, thickness, mass, rotational_frequency=None, name=None):
         """
         Initialize a uniform disc.
         
@@ -27,8 +27,15 @@ class UniformDisc(BasePhysicalSystem):
             thickness: Thickness of the disc (m)
             mass: Mass of the disc (kg)
             rotational_frequency: Optional rotational frequency (Hz)
+            name: Optional name for the disc object
         """
         super().__init__()
+        
+        # Set default name based on class description
+        if name is not None:
+            self.name = name
+        else:
+            self.name = "Uniform Disc"
         
         # Store input parameters
         self._store_input_param('radius', radius)
@@ -104,7 +111,10 @@ class UniformDisc(BasePhysicalSystem):
             Decimal('2') * constants.PI * self.radius * self.thickness
         )
         
-        # (Moment of inertia properties removed as requested)
+        # Moment of inertia about axis of least resistance
+        # For a uniform disc, this is perpendicular to the disc through its center
+        # I = (1/2) * m * r²
+        self._properties['moment_of_inertia'] = Decimal('0.5') * self.mass * self.radius**2
         
         # No gravity fields calculated as requested
         
@@ -183,7 +193,10 @@ class UniformDisc(BasePhysicalSystem):
     
     def print_properties(self):
         """Print the properties of the uniform disc."""
-        # Print only input properties with no headers
+        # Print the name first
+        print(f"Name: {self.name}")
+        
+        # Print input properties with no headers
         print(f"Radius: {self._format_output(self._to_decimal(self._input_params.get('radius', '0')))} m")
         print(f"Thickness: {self._format_output(self._to_decimal(self._input_params.get('thickness', '0')))} m")
         print(f"Mass: {self._format_output(self._to_decimal(self._input_params.get('mass', '0')))} kg")

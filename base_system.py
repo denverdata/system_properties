@@ -24,6 +24,7 @@ class BasePhysicalSystem:
         self._dataset_config = None
         self._series_data = None
         self._input_params = {}
+        self._name = "Unnamed System"  # Default name
     
     def _to_decimal(self, value):
         """
@@ -48,6 +49,16 @@ class BasePhysicalSystem:
             str: Formatted value in scientific notation
         """
         return utils.format_scientific(value)
+    
+    @property
+    def name(self):
+        """Get the name of the system."""
+        return self._name
+        
+    @name.setter
+    def name(self, value):
+        """Set the name of the system."""
+        self._name = str(value)
     
     def _store_input_param(self, name, value):
         """Store an input parameter with its original value."""
@@ -76,6 +87,9 @@ class BasePhysicalSystem:
         """
         # Format input parameters
         formatted_properties = {}
+        
+        # Add name first
+        formatted_properties['Name'] = self.name
         
         if self._input_params:
             for key, value in self._input_params.items():

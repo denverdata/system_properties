@@ -19,7 +19,7 @@ class UniformOrbitalSystem(BasePhysicalSystem):
     and Keplerian laws of planetary motion.
     """
     
-    def __init__(self, m1, m2, r1, r2, r_o):
+    def __init__(self, m1, m2, r1, r2, r_o, name=None):
         """
         Initialize a uniform orbital system.
         
@@ -29,8 +29,15 @@ class UniformOrbitalSystem(BasePhysicalSystem):
             r1: Radius of first body (m)
             r2: Radius of second body (m)
             r_o: Orbital radius - distance between centers of mass (m)
+            name: Optional name for the orbital system
         """
         super().__init__()
+        
+        # Set default name based on class description
+        if name is not None:
+            self.name = name
+        else:
+            self.name = "Uniform Orbital System"
         
         # Store input parameters
         self._store_input_param('m1', m1)
@@ -119,6 +126,26 @@ class UniformOrbitalSystem(BasePhysicalSystem):
         self._properties['volume'] = (
             Decimal('4') / Decimal('3') * constants.PI * (self.r1**3 + self.r2**3)
         )
+        
+        # Moment of inertia about axis of least resistance
+        # For an orbital system, this is perpendicular to the orbital plane through the barycenter
+        # I = μ * r_o² + I₁ + I₂
+        # Where μ is reduced mass, r_o is orbital radius, I₁ and I₂ are moments of inertia of the bodies
+        
+        # Calculate individual body moments (assuming spherical bodies)
+        body1_moment = Decimal('2') / Decimal('5') * self.m1 * self.r1**2
+        body2_moment = Decimal('2') / Decimal('5') * self.m2 * self.r2**2
+        
+        # Calculate distances from barycenter
+        r1_barycenter = self.m2 * self.r_o / (self.m1 + self.m2)
+        r2_barycenter = self.m1 * self.r_o / (self.m1 + self.m2)
+        
+        # Apply parallel axis theorem for each body: I = I_cm + m*d²
+        body1_orbital_moment = body1_moment + self.m1 * r1_barycenter**2
+        body2_orbital_moment = body2_moment + self.m2 * r2_barycenter**2
+        
+        # Total moment of inertia is the sum
+        self._properties['moment_of_inertia'] = body1_orbital_moment + body2_orbital_moment
         
         # Removed gravitational_force property as requested
         
@@ -239,7 +266,10 @@ class UniformOrbitalSystem(BasePhysicalSystem):
         
     def print_properties(self):
         """Print the properties of the orbital system."""
-        # Print only input properties with no headers
+        # Print the name first
+        print(f"Name: {self.name}")
+        
+        # Print input properties with no headers
         print(f"M1: {self._format_output(self._to_decimal(self._input_params.get('m1', '0')))} kg")
         print(f"M2: {self._format_output(self._to_decimal(self._input_params.get('m2', '0')))} kg")
         print(f"R1: {self._format_output(self._to_decimal(self._input_params.get('r1', '0')))} m")
