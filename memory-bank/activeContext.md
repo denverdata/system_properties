@@ -31,6 +31,50 @@ This file tracks the project's current status, including recent changes, current
 
 * Updated constants.py with highest available precision for gravitational constant and speed of light (2025-03-24 21:35:00)
 
+* Updated labels in UniformOrbitalSystem.print_properties() to specify property types (2025-03-25 15:48:50)
+
 ## Open Questions/Issues
+
+
+## Current Focus
+
+[2025-03-25 10:03:53] - Running tests with disc_properties.py
+
+
+[2025-03-25 15:04:10] - Current Focus: Adding rotational frequency properties to UniformOrbitalSystem
+
+Adding two new optional properties to the UniformOrbitalSystem class:
+- rfreq1: Initial rotational frequency of the central body (Hz), defaults to 0
+- rfreq2: Rotational frequency of the orbiting body (Hz), defaults to 0
+
+These properties will be stored but won't affect other calculated properties at this stage. Future enhancements may use them to calculate rotational energy and other related properties.
+
+A detailed implementation plan has been created in memory-bank/orbital_system_rfreq_plan.md.
+
+The disc_properties.py script creates a UniformDisc object with specified parameters and displays its physical properties. The script accepts the following parameters:
+
+- `mass`: Mass of the disc in kilograms (required)
+- `radius`: Radius of the disc in meters (required)
+- `thick`: Thickness of the disc in meters (required)
+- `freq`: Optional rotational frequency in hertz
+
+Example command:
+```
+python disc_properties.py mass=1000 radius=10 thick=2 freq=0.5
+```
+
+The UniformDisc class calculates numerous properties including:
+- Basic dimensions and mass
+- Surface area and volume
+- Moment of inertia and density
+- Rotational properties (period, angular velocity, tangential velocity)
+- Gravitational properties
+- Energy calculations
+- Vibrational frequency
+
+
+[2025-03-25 10:25:20] - Identified bug in orbital_system.py: Line 286 references 'gravity_at_max_radius' property which was supposedly removed (per comment on line 207)
+
+To run a test with disc_properties.py, execute the script from the command line with the required parameters.
 
 * 

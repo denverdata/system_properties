@@ -74,5 +74,55 @@ Replace the rough approximation formula for calculating vibrational frequency in
 2. Replace the current sqrt(G*m/(r*h^2)) approximation with the proper physics formula
 3. Maintain Decimal precision in all calculations
 4. Update comments to accurately reflect the formula being used
+
+
+## 2025-03-25 10:25:45 - Inconsistency in OrbitalSystem Implementation
+
+### Decision
+Identified inconsistency between code comments and implementation in orbital_system.py: property 'gravity_at_max_radius' is referenced in print_properties() but marked as removed in code comments.
+
+### Rationale
+- Code comments on line 207 state "Removed gravity_at_max_radius property as requested"
+- However, the print_properties method on line 286 still references this property
+- This inconsistency could lead to KeyError exceptions during execution
+- Code and comments should be aligned for maintainability
+
+### Implementation Details
+1. Code needs to be updated to either:
+   a. Add back the calculation for gravity_at_max_radius property in _calculate_properties
+   b. Remove the print statement for gravity_at_max_radius in print_properties
+2. Fix should maintain the unconditional property display pattern established in previous decisions
+
+
+[2025-03-25 15:03:30] - Decision: Add rfreq1 and rfreq2 properties to UniformOrbitalSystem
+
+## Decision
+Add two new optional properties to the UniformOrbitalSystem class: rfreq1 and rfreq2, representing the rotational frequencies of the central body and orbiting body respectively. Both properties will default to 0 when not specified.
+
+## Rationale
+This enhancement allows modeling the rotational properties of both bodies in an orbital system, which is important for accurate physics simulations. Adding these as optional parameters with defaults ensures backward compatibility.
+
+## Implementation Details
+See the orbital_system_rfreq_plan.md file for full implementation details. The plan includes updating the class initialization, adding property getters/setters, updating the print_properties method, fixing a bug with a non-existent property reference, and updating orbital_properties.py for testing.
+
 4. Add CSV generation capabilities for all system types
 5. Maintain high-precision calculations throughout the data generation process
+
+
+[2025-03-25 15:48:55] - Improve Property Type Labeling in UniformOrbitalSystem
+
+### Decision
+Update the print_properties method in UniformOrbitalSystem to explicitly label frequency, period, and angular velocity with their types (i.e., "orbital").
+
+### Rationale
+- Improves clarity by explicitly identifying the property types in output display
+- Helps users differentiate between orbital and rotational properties
+- Maintains consistent labeling conventions across the system
+- Reduces ambiguity in property interpretation
+
+### Implementation Details
+1. Modified print_properties method in UniformOrbitalSystem class
+2. Changed "Frequency" to "Orbital Frequency"
+3. Changed "Period" to "Orbital Period"
+4. Changed "Angular Velocity" to "Orbital Angular Velocity"
+5. Tested changes with orbital_properties.py to verify correct output formatting

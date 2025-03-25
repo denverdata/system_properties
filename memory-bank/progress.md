@@ -33,8 +33,13 @@ This file tracks the project's progress using a task list format.
 
 * Modified UniformSphere.print_properties to display all properties unconditionally (2025-03-24 20:50:08)
 
+* Updated UniformOrbitalSystem.print_properties() to label frequency, period, and angular velocity with their specific types (2025-03-25 15:48:50)
+
 ## Current Tasks
 
+
+
+* Fix inconsistency in orbital_system.py: 'gravity_at_max_radius' property is referenced in print_properties() but marked as removed in comments (2025-03-25 14:53:30)
 
 * Modify UniformDisc class to always calculate and display rotational properties (frequency, period, angular velocity, tangential velocity) regardless of rotation state (2025-03-24 21:55:10)
 

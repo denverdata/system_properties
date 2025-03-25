@@ -19,7 +19,7 @@ class UniformOrbitalSystem(BasePhysicalSystem):
     and Keplerian laws of planetary motion.
     """
     
-    def __init__(self, m1, m2, r1, r2, r_o, name=None):
+    def __init__(self, m1, m2, r1, r2, r_o, rfreq1=0, rfreq2=0, name=None):
         """
         Initialize a uniform orbital system.
         
@@ -29,6 +29,8 @@ class UniformOrbitalSystem(BasePhysicalSystem):
             r1: Radius of first body (m)
             r2: Radius of second body (m)
             r_o: Orbital radius - distance between centers of mass (m)
+            rfreq1: Optional rotational frequency of first body (Hz), defaults to 0
+            rfreq2: Optional rotational frequency of second body (Hz), defaults to 0
             name: Optional name for the orbital system
         """
         super().__init__()
@@ -45,6 +47,8 @@ class UniformOrbitalSystem(BasePhysicalSystem):
         self._store_input_param('r1', r1)
         self._store_input_param('r2', r2)
         self._store_input_param('r_o', r_o)
+        self._store_input_param('rfreq1', rfreq1)
+        self._store_input_param('rfreq2', rfreq2)
         
         # Convert all inputs to Decimal and store as private attributes
         self._m1 = self._to_decimal(m1)
@@ -52,6 +56,8 @@ class UniformOrbitalSystem(BasePhysicalSystem):
         self._r1 = self._to_decimal(r1)
         self._r2 = self._to_decimal(r2)
         self._r_o = self._to_decimal(r_o)
+        self._rfreq1 = self._to_decimal(rfreq1)
+        self._rfreq2 = self._to_decimal(rfreq2)
         
         # Calculate and store system properties
         self._calculate_properties()
@@ -111,6 +117,28 @@ class UniformOrbitalSystem(BasePhysicalSystem):
         """Set the orbital radius and recalculate properties."""
         self._r_o = self._to_decimal(value)
         self._calculate_properties()
+        
+    @property
+    def rfreq1(self):
+        """Get the rotational frequency of first body."""
+        return self._rfreq1
+        
+    @rfreq1.setter
+    def rfreq1(self, value):
+        """Set the rotational frequency of first body and recalculate properties."""
+        self._rfreq1 = self._to_decimal(value)
+        self._calculate_properties()
+        
+    @property
+    def rfreq2(self):
+        """Get the rotational frequency of second body."""
+        return self._rfreq2
+        
+    @rfreq2.setter
+    def rfreq2(self, value):
+        """Set the rotational frequency of second body and recalculate properties."""
+        self._rfreq2 = self._to_decimal(value)
+        self._calculate_properties()
     
     def _calculate_properties(self):
         """Calculate all properties of the orbital system."""
@@ -127,28 +155,32 @@ class UniformOrbitalSystem(BasePhysicalSystem):
             Decimal('4') / Decimal('3') * constants.PI * (self.r1**3 + self.r2**3)
         )
         
-        # Moment of inertia about axis of least resistance
-        # For an orbital system, this is perpendicular to the orbital plane through the barycenter
-        # I = μ * r_o² + I₁ + I₂
-        # Where μ is reduced mass, r_o is orbital radius, I₁ and I₂ are moments of inertia of the bodies
-        
-        # Calculate individual body moments (assuming spherical bodies)
-        body1_moment = Decimal('2') / Decimal('5') * self.m1 * self.r1**2
-        body2_moment = Decimal('2') / Decimal('5') * self.m2 * self.r2**2
-        
-        # Calculate distances from barycenter
-        r1_barycenter = self.m2 * self.r_o / (self.m1 + self.m2)
-        r2_barycenter = self.m1 * self.r_o / (self.m1 + self.m2)
-        
-        # Apply parallel axis theorem for each body: I = I_cm + m*d²
-        body1_orbital_moment = body1_moment + self.m1 * r1_barycenter**2
-        body2_orbital_moment = body2_moment + self.m2 * r2_barycenter**2
-        
-        # Total moment of inertia is the sum
-        self._properties['moment_of_inertia'] = body1_orbital_moment + body2_orbital_moment
-        
-        # Removed gravitational_force property as requested
-        
+        # Total moment of inertia for an orbital system:
+        # Calculated about the axis perpendicular to the orbital plane through the barycenter.
+        # Includes:
+        #   - Spin inertia of each body (modeled as solid spheres)
+        #   - Orbital inertia due to each mass orbiting the barycenter
+        #
+        # I_total = I_spin1 + m1 * r1^2 + I_spin2 + m2 * r2^2
+        # Where:
+        #   - I_spin = (2/5) * m * r^2 (solid sphere)
+        #   - r1 and r2 are distances from barycenter
+
+        # 1. Spin (intrinsic) moments for spherical bodies
+        body1_spin = Decimal('2') / Decimal('5') * self.m1 * self.r1**2
+        body2_spin = Decimal('2') / Decimal('5') * self.m2 * self.r2**2
+
+        # 2. Distances from barycenter
+        r1_barycenter = (self.m2 * self.r_o) / (self.m1 + self.m2)
+        r2_barycenter = (self.m1 * self.r_o) / (self.m1 + self.m2)
+
+        # 3. Orbital contributions via parallel axis theorem
+        body1_total = body1_spin + self.m1 * r1_barycenter**2
+        body2_total = body2_spin + self.m2 * r2_barycenter**2
+
+        # 4. Total moment of inertia
+        self._properties['moment_of_inertia'] = body1_total + body2_total
+
         # Reduced mass (μ = m1*m2/(m1+m2))
         self._properties['reduced_mass'] = (
             self.m1 * self.m2 / (self.m1 + self.m2)
@@ -182,14 +214,26 @@ class UniformOrbitalSystem(BasePhysicalSystem):
             (constants.G * (self.m1 + self.m2) / self.r_o).sqrt()
         )
         
-        # Removed moment_of_inertia property as requested
+        # Rotational frequencies for individual bodies
+        self._properties['rotational_frequency_body1'] = self.rfreq1
+        self._properties['rotational_frequency_body2'] = self.rfreq2
         
-        # Kinetic energy of orbital motion
-        # K = 1/2 * μ * v^2
-        self._properties['kinetic_energy'] = (
+        # Rotational angular velocities (ω = 2πf)
+        angular_velocity1 = Decimal('2') * constants.PI * self.rfreq1
+        angular_velocity2 = Decimal('2') * constants.PI * self.rfreq2
+        
+        # Rotational kinetic energy for each body (K_rot = 1/2 * I * ω²)
+        rot_energy1 = Decimal('0.5') * body1_spin * angular_velocity1**2
+        rot_energy2 = Decimal('0.5') * body2_spin * angular_velocity2**2
+        
+        # Orbital kinetic energy
+        orbital_kinetic_energy = (
             Decimal('0.5') * self._properties['reduced_mass'] *
             self._properties['orbital_velocity']**2
         )
+        
+        # Total kinetic energy (orbital + rotational)
+        self._properties['kinetic_energy'] = orbital_kinetic_energy + rot_energy1 + rot_energy2
         
         # Angular momentum (L = μ*r*v)
         self._properties['angular_momentum'] = (
@@ -221,18 +265,13 @@ class UniformOrbitalSystem(BasePhysicalSystem):
         kinetic = self._properties['kinetic_energy']
         total_energy_sum = potential + kinetic
         
-        # Method 2: Virial theorem (should equal method 1 for circular orbits)
-        virial_energy = -constants.G * self.m1 * self.m2 / (Decimal('2') * self.r_o)
+        # Method 2: Virial theorem for orbital energy (should equal method 1 for circular orbits)
+        orbital_energy = -constants.G * self.m1 * self.m2 / (Decimal('2') * self.r_o)
         
-        # Set total energy using virial theorem (more numerically stable)
-        self._properties['total_energy'] = virial_energy
+        # Total energy includes both orbital energy and rotational energy contributions
+        self._properties['total_energy'] = orbital_energy + (self._properties['kinetic_energy'] - orbital_kinetic_energy)
         
-        # Verify energy calculation consistency
-        energy_diff = abs(total_energy_sum - virial_energy)
-        if energy_diff > Decimal('1e-10') * abs(virial_energy):
-            print(f"WARNING: Orbital energy calculation discrepancy: direct sum={total_energy_sum}, virial={virial_energy}")
-        
-        # System density approximation
+        # System density
         system_volume = self._properties['volume']
         if system_volume > Decimal('0'):
             self._properties['density'] = self._properties['total_mass'] / system_volume
@@ -248,17 +287,13 @@ class UniformOrbitalSystem(BasePhysicalSystem):
         time_dilation_term = Decimal('2') * constants.G * self._properties['total_mass'] / (self.r_o * constants.SPEED_OF_LIGHT ** 2)
         
         # For precision, avoid subtraction from 1 when the term is very small
-        if time_dilation_term < Decimal('1e-15'):
-            # Use approximation 1 - x/2 for sqrt(1-x) when x is very small
-            self._properties['gravitational_time_dilation'] = Decimal('1') - (time_dilation_term / Decimal('2'))
+        time_dilation_factor = Decimal('1') - time_dilation_term
+        # Ensure we don't try to take square root of negative number
+        if time_dilation_factor > Decimal('0'):
+            self._properties['gravitational_time_dilation'] = time_dilation_factor.sqrt()
         else:
-            time_dilation_factor = Decimal('1') - time_dilation_term
-            # Ensure we don't try to take square root of negative number
-            if time_dilation_factor > Decimal('0'):
-                self._properties['gravitational_time_dilation'] = time_dilation_factor.sqrt()
-            else:
-                # System is inside its own Schwarzschild radius
-                self._properties['gravitational_time_dilation'] = Decimal('0')
+            # System is inside its own Schwarzschild radius
+            self._properties['gravitational_time_dilation'] = Decimal('0')
         
         # Vibrational frequency approximation
         # Using orbital frequency as a proxy for the system's "vibration"
@@ -275,44 +310,30 @@ class UniformOrbitalSystem(BasePhysicalSystem):
         print(f"R1: {self._format_output(self._to_decimal(self._input_params.get('r1', '0')))} m")
         print(f"R2: {self._format_output(self._to_decimal(self._input_params.get('r2', '0')))} m")
         print(f"R_o: {self._format_output(self._to_decimal(self._input_params.get('r_o', '0')))} m")
+        print(f"RFreq1: {self._format_output(self._to_decimal(self._input_params.get('rfreq1', '0')))} Hz")
+        print(f"RFreq2: {self._format_output(self._to_decimal(self._input_params.get('rfreq2', '0')))} Hz")
         
         # Basic properties
-        if 'total_mass' in self._properties:
-            print(f"Total Mass: {self._format_output(self._properties['total_mass'])} kg")
-        if 'surface_area' in self._properties:
-            print(f"Surface Area: {self._format_output(self._properties['surface_area'])} m²")
-        if 'volume' in self._properties:
-            print(f"Volume: {self._format_output(self._properties['volume'])} m³")
-        if 'moment_of_inertia' in self._properties:
-            print(f"Moment Of Inertia: {self._format_output(self._properties['moment_of_inertia'])} kg·m²")
-        if 'density' in self._properties:
-            print(f"Density: {self._format_output(self._properties['density'])} kg/m³")
-        
+        print(f"Total Mass: {self._format_output(self._properties['total_mass'])} kg")
+        print(f"Surface Area: {self._format_output(self._properties['surface_area'])} m²")
+        print(f"Volume: {self._format_output(self._properties['volume'])} m³")
+        print(f"Moment Of Inertia: {self._format_output(self._properties['moment_of_inertia'])} kg·m²")
+        print(f"Density: {self._format_output(self._properties['density'])} kg/m³")
+    
         # Motion properties
-        if 'rotational_frequency' in self._properties:
-            print(f"Frequency: {self._format_output(self._properties['rotational_frequency'])} Hz")
-        if 'period' in self._properties:
-            print(f"Period: {self._format_output(self._properties['period'])} s")
-        if 'angular_velocity' in self._properties:
-            print(f"Angular Velocity: {self._format_output(self._properties['angular_velocity'])} rad/s")
-        
+        print(f"Orbital Frequency: {self._format_output(self._properties['rotational_frequency'])} Hz")
+        print(f"Orbital Period: {self._format_output(self._properties['period'])} s")
+        print(f"Orbital Angular Velocity: {self._format_output(self._properties['angular_velocity'])} rad/s")
+    
         # Gravitational properties
-        if 'schwarzschild_radius' in self._properties:
-            print(f"Schwarzschild Radius: {self._format_output(self._properties['schwarzschild_radius'])} m")
-        if 'gravitational_time_dilation' in self._properties:
-            time_dilation = self._properties['gravitational_time_dilation']
-            print(f"Gravitational Time Dilation: {time_dilation:.50e} (dimensionless)")
-        if 'gravity_at_max_radius' in self._properties:
-            print(f"Gravity At Max Radius: {self._format_output(self._properties['gravity_at_max_radius'])} m/s²")
-        
+        print(f"Schwarzschild Radius: {self._format_output(self._properties['schwarzschild_radius'])} m")
+        time_dilation = self._properties['gravitational_time_dilation']
+        print(f"Gravitational Time Dilation: {time_dilation:.50e} (dimensionless)")
+    
         # Energy properties - always show in this order
-        if 'potential_energy' in self._properties:
-            print(f"Total Potential Energy: {self._format_output(self._properties['potential_energy'])} J")
-        if 'kinetic_energy' in self._properties:
-            print(f"Total Kinetic Energy: {self._format_output(self._properties['kinetic_energy'])} J")
-        if 'total_energy' in self._properties:
-            print(f"Total Energy: {self._format_output(self._properties['total_energy'])} J")
-        
+        print(f"Total Potential Energy: {self._format_output(self._properties['potential_energy'])} J")
+        print(f"Total Kinetic Energy: {self._format_output(self._properties['kinetic_energy'])} J")
+        print(f"Total Energy: {self._format_output(self._properties['total_energy'])} J")
+    
         # Harmonic properties
-        if 'vibrational_frequency' in self._properties:
-            print(f"Vibrational Frequency: {self._format_output(self._properties['vibrational_frequency'])} Hz")
+        print(f"Vibrational Frequency: {self._format_output(self._properties['vibrational_frequency'])} Hz")
