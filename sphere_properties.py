@@ -40,7 +40,7 @@ def main():
     sphere = UniformSphere(
         radius=args.radius,
         mass=args.mass,
-        rotational_frequency=rotational_freq,
+        rfreq=rotational_freq,
         name="Sphere from CLI parameters"
     )
     
