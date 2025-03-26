@@ -47,7 +47,7 @@ class UniformDisc(BasePhysicalSystem):
         self._radius = self._to_decimal(radius)
         self._thickness = self._to_decimal(thickness)
         self._mass = self._to_decimal(mass)
-        self._rfreq = None if rfreq is None else self._to_decimal(rfreq)
+        self._rfreq = self._to_decimal(rfreq)
         
         # Calculate and store system properties
         self._calculate_properties()
@@ -94,7 +94,7 @@ class UniformDisc(BasePhysicalSystem):
     @rfreq.setter
     def rfreq(self, value):
         """Set the rotational frequency value and recalculate properties."""
-        self._rfreq = None if value is None else self._to_decimal(value)
+        self._rfreq = self._to_decimal(value)
         self._calculate_properties()
     
     def _calculate_properties(self):
@@ -122,8 +122,8 @@ class UniformDisc(BasePhysicalSystem):
             -constants.G * self.mass * self.mass / self.radius
         )
         
-        # Always calculate rotational properties, using 0 as default when rfreq is None
-        rotational_freq = Decimal('0') if self.rfreq is None else self.rfreq
+        # Always use rotational frequency for calculations
+        rotational_freq = self.rfreq
         self._properties['rotational_frequency'] = rotational_freq
         
         # Rotational period (T = 1/f)

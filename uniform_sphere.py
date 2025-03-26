@@ -18,7 +18,7 @@ class UniformSphere(BasePhysicalSystem):
     and optional rotation, following Newtonian physics.
     """
     
-    def __init__(self, radius, mass, rotational_frequency=None, name=None):
+    def __init__(self, radius, mass, rotational_frequency=0, name=None):
         """
         Initialize a uniform sphere.
         
@@ -44,7 +44,7 @@ class UniformSphere(BasePhysicalSystem):
         # Convert all inputs to Decimal and store as private attributes
         self._radius = self._to_decimal(radius)
         self._mass = self._to_decimal(mass)
-        self._rotational_frequency = None if rotational_frequency is None else self._to_decimal(rotational_frequency)
+        self._rotational_frequency = self._to_decimal(rotational_frequency)
         
         # Calculate and store system properties
         self._calculate_properties()
@@ -80,7 +80,7 @@ class UniformSphere(BasePhysicalSystem):
     @rotational_frequency.setter
     def rotational_frequency(self, value):
         """Set the rotational frequency value and recalculate properties."""
-        self._rotational_frequency = None if value is None else self._to_decimal(value)
+        self._rotational_frequency = self._to_decimal(value)
         self._calculate_properties()
     
     def _calculate_properties(self):
@@ -114,8 +114,8 @@ class UniformSphere(BasePhysicalSystem):
         # NOTE: Gravitational binding energy calculation removed.
         # DO NOT ADD BACK the gravitational binding energy calculation.
         
-        # Always calculate rotational properties, using zero if no frequency
-        freq = Decimal('0') if self.rotational_frequency is None else self.rotational_frequency
+        # Always use rotational frequency for calculations
+        freq = self.rotational_frequency
         
         # Period (T = 1/f)
         self._properties['period'] = Decimal('0') if freq == Decimal('0') else Decimal('1') / freq
@@ -195,7 +195,6 @@ class UniformSphere(BasePhysicalSystem):
         print(f"Density: {self._format_output(self._properties.get('density', Decimal('0')))} kg/m³")
         
         # Motion properties
-        print(f"Frequency: {self._format_output(self._properties.get('rotational_frequency', Decimal('0')))} Hz")
         print(f"Period: {self._format_output(self._properties.get('period', Decimal('0')))} s")
         print(f"Angular Velocity: {self._format_output(self._properties.get('angular_velocity', Decimal('0')))} rad/s")
         
