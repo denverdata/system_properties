@@ -318,6 +318,24 @@ class UniformOrbitalSystem(BasePhysicalSystem):
         # Using orbital frequency as a proxy for the system's "vibration"
         self._properties['vibrational_frequency'] = self._properties['rotational_frequency']
         
+        # f_from_1N - frequency resulting from 1N of torque for 1s about axis of least resistance
+        # Angular acceleration from 1N·m torque: α = torque/I = 1/I
+        # After 1s, angular velocity ω = α·t = 1/I
+        # Frequency f = ω/(2π) = 1/(2π·I)
+        self._properties['f_from_1N'] = Decimal('1') / (Decimal('2') * constants.PI * self._properties['moment_of_inertia'])
+        
+        # V from 1N - velocity resulting from 1N of torque for 1s about axis of least resistance
+        # Using the angular velocity ω = 1/I calculated above
+        # For orbital system, find the maximum distance from barycenter as the edge
+        # This is the distance to the furthest body plus its radius
+        distance_to_body1 = self._properties['barycenter_distance_from_body1']
+        distance_to_body2 = self.r_o - distance_to_body1
+        
+        max_distance = max(distance_to_body1 + self.r1, distance_to_body2 + self.r2)
+        
+        # Linear velocity at edge: v = ω·r = max_distance/I
+        self._properties['v_from_1N'] = max_distance / self._properties['moment_of_inertia']
+        
     def print_properties(self):
         """Print the properties of the orbital system."""
         # Print the name first
@@ -365,3 +383,7 @@ class UniformOrbitalSystem(BasePhysicalSystem):
     
         # Harmonic properties
         print(f"Vibrational Frequency: {self._format_output(self._properties['vibrational_frequency'])} Hz")
+        
+        # 1N Torque Response
+        print(f"Frequency from 1N·m Torque (1s): {self._format_output(self._properties.get('f_from_1N', Decimal('0')))} Hz")
+        print(f"Velocity from 1N·m Torque (1s): {self._format_output(self._properties.get('v_from_1N', Decimal('0')))} m/s")

@@ -189,6 +189,17 @@ class UniformSphere(BasePhysicalSystem):
         self._properties['vibrational_frequency'] = (
             (constants.G * self.mass / (self.radius ** 3)).sqrt() / (Decimal('2') * constants.PI)
         )
+        
+        # f_from_1N - frequency resulting from 1N of torque for 1s about axis of least resistance
+        # Angular acceleration from 1N·m torque: α = torque/I = 1/I
+        # After 1s, angular velocity ω = α·t = 1/I
+        # Frequency f = ω/(2π) = 1/(2π·I)
+        self._properties['f_from_1N'] = Decimal('1') / (Decimal('2') * constants.PI * self._properties['moment_of_inertia'])
+        
+        # V from 1N - velocity resulting from 1N of torque for 1s about axis of least resistance
+        # Using the angular velocity ω = 1/I calculated above
+        # Linear velocity at edge: v = ω·r = r/I
+        self._properties['v_from_1N'] = self.radius / self._properties['moment_of_inertia']
     
     def print_properties(self):
         """Print the properties of the uniform sphere."""
@@ -227,3 +238,7 @@ class UniformSphere(BasePhysicalSystem):
         
         # Harmonic properties
         print(f"Vibrational Frequency: {self._format_output(self._properties.get('vibrational_frequency', Decimal('0')))} Hz")
+        
+        # 1N Torque Response
+        print(f"Frequency from 1N·m Torque (1s): {self._format_output(self._properties.get('f_from_1N', Decimal('0')))} Hz")
+        print(f"Velocity from 1N·m Torque (1s): {self._format_output(self._properties.get('v_from_1N', Decimal('0')))} m/s")
