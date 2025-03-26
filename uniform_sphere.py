@@ -18,14 +18,14 @@ class UniformSphere(BasePhysicalSystem):
     and optional rotation, following Newtonian physics.
     """
     
-    def __init__(self, radius, mass, rotational_frequency=0, name=None):
+    def __init__(self, radius, mass, rfreq=0, name=None):
         """
         Initialize a uniform sphere.
         
         Args:
             radius: Radius of the sphere (m)
             mass: Mass of the sphere (kg)
-            rotational_frequency: Optional rotational frequency (Hz)
+            rfreq: Optional initial rotational frequency (Hz)
             name: Optional name for the sphere object
         """
         super().__init__()
@@ -39,12 +39,12 @@ class UniformSphere(BasePhysicalSystem):
         # Store input parameters
         self._store_input_param('radius', radius)
         self._store_input_param('mass', mass)
-        self._store_input_param('rotational_frequency', rotational_frequency)
+        self._store_input_param('rfreq', rfreq)
         
         # Convert all inputs to Decimal and store as private attributes
         self._radius = self._to_decimal(radius)
         self._mass = self._to_decimal(mass)
-        self._rotational_frequency = self._to_decimal(rotational_frequency)
+        self._rfreq = self._to_decimal(rfreq)
         
         # Calculate and store system properties
         self._calculate_properties()
@@ -73,14 +73,14 @@ class UniformSphere(BasePhysicalSystem):
         self._calculate_properties()
         
     @property
-    def rotational_frequency(self):
+    def rfreq(self):
         """Get the rotational frequency value."""
-        return self._rotational_frequency
+        return self._rfreq
         
-    @rotational_frequency.setter
-    def rotational_frequency(self, value):
+    @rfreq.setter
+    def rfreq(self, value):
         """Set the rotational frequency value and recalculate properties."""
-        self._rotational_frequency = self._to_decimal(value)
+        self._rfreq = self._to_decimal(value)
         self._calculate_properties()
     
     def _calculate_properties(self):
@@ -115,26 +115,35 @@ class UniformSphere(BasePhysicalSystem):
         # DO NOT ADD BACK the gravitational binding energy calculation.
         
         # Always use rotational frequency for calculations
-        freq = self.rotational_frequency
+        rotational_freq = self.rfreq
+        self._properties['rotational_frequency'] = rotational_freq
         
-        # Period (T = 1/f)
-        self._properties['period'] = Decimal('0') if freq == Decimal('0') else Decimal('1') / freq
+        # Rotational period (T = 1/f)
+        # For zero frequency, set to zero (representing "undefined")
+    
+        self._properties['rotational_period'] = Decimal('0')
+        if rotational_freq != Decimal('0'):
+            self._properties['rotational_period'] = Decimal('1') / rotational_freq
         
-        # Angular velocity (ω = 2π * frequency)
-        angular_velocity = Decimal('2') * constants.PI * freq
-        self._properties['angular_velocity'] = angular_velocity
+        # Rotational angular velocity (ω = 2π * frequency)
+        rotational_angular_velocity = Decimal('2') * constants.PI * rotational_freq
+        self._properties['rotational_angular_velocity'] = rotational_angular_velocity
+        
+        # Rotational tangential velocity at edge (v = r * ω)
+        rotational_tangential_velocity = self.radius * rotational_angular_velocity
+        self._properties['rotational_tangential_velocity'] = rotational_tangential_velocity
         
         # Rotational kinetic energy (E_rot = 1/2 * I * ω^2)
         # I = 2/5 * m * r^2 for a solid sphere
         moment_of_inertia = Decimal('2') / Decimal('5') * self.mass * self.radius**2
         self._properties['kinetic_energy'] = (
-            Decimal('0.5') * moment_of_inertia * angular_velocity**2
+            Decimal('0.5') * moment_of_inertia * rotational_angular_velocity**2
         )
         
         # Angular momentum (L = I * ω)
         # I = 2/5 * m * r^2 for a solid sphere
         self._properties['angular_momentum'] = (
-            moment_of_inertia * angular_velocity
+            moment_of_inertia * rotational_angular_velocity
         )
         
         # Add relativistic properties
@@ -182,11 +191,10 @@ class UniformSphere(BasePhysicalSystem):
         """Print the properties of the uniform sphere."""
         # Print the name first
         print(f"Name: {self.name}")
-        
         # Print input properties with no headers
         print(f"Radius: {self._format_output(self._to_decimal(self._input_params.get('radius', '0')))} m")
         print(f"Mass: {self._format_output(self._to_decimal(self._input_params.get('mass', '0')))} kg")
-        print(f"Frequency: {self._format_output(self._to_decimal(self._input_params.get('rotational_frequency', '0')))} Hz")
+        print(f"Rotational Frequency: {self._format_output(self._to_decimal(self._input_params.get('rfreq', '0')))} Hz")
         
         # Basic properties
         print(f"Surface Area: {self._format_output(self._properties.get('surface_area', Decimal('0')))} m²")
@@ -194,9 +202,10 @@ class UniformSphere(BasePhysicalSystem):
         print(f"Moment Of Inertia: {self._format_output(self._properties.get('moment_of_inertia', Decimal('0')))} kg·m²")
         print(f"Density: {self._format_output(self._properties.get('density', Decimal('0')))} kg/m³")
         
-        # Motion properties
-        print(f"Period: {self._format_output(self._properties.get('period', Decimal('0')))} s")
-        print(f"Angular Velocity: {self._format_output(self._properties.get('angular_velocity', Decimal('0')))} rad/s")
+        # Rotational properties - always display
+        print(f"Rotational Period: {self._format_output(self._properties.get('rotational_period', Decimal('0')))} s")
+        print(f"Rotational Angular Velocity: {self._format_output(self._properties.get('rotational_angular_velocity', Decimal('0')))} rad/s")
+        print(f"Rotational Tangential Velocity: {self._format_output(self._properties.get('rotational_tangential_velocity', Decimal('0')))} m/s")
         
         # Gravitational properties
         print(f"Schwarzschild Radius: {self._format_output(self._properties.get('schwarzschild_radius', Decimal('0')))} m")
