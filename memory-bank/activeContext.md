@@ -33,6 +33,9 @@ This file tracks the project's current status, including recent changes, current
 
 * Updated labels in UniformOrbitalSystem.print_properties() to specify property types (2025-03-25 15:48:50)
 * Added calculated rotational properties to UniformOrbitalSystem: Rperiod1/2, Rang1/2, and Rvel1/2 (2025-03-26 11:21:48)
+* Updated command-line argument parsing in orbital_properties.py, sphere_properties.py, and disc_properties.py to use Python's argparse module, following best practices for CLI interfaces (2025-03-26 15:20:30)
+
+* Successfully implemented and committed rotational frequency support in UniformOrbitalSystem (2025-03-26 14:26:23)
 
 ## Open Questions/Issues
 

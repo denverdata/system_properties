@@ -6,8 +6,8 @@ This script creates a UniformSphere object with specified mass and radius
 and displays its physical properties.
 
 Usage:
-    python sphere_properties.py mass=1000 radius=10
-    python sphere_properties.py mass=1000 radius=10 freq=0.1
+    python sphere_properties.py --mass 1000 --radius 10
+    python sphere_properties.py --mass 1000 --radius 10 --freq 0.1
 
 Note:
     - mass is in kilograms
@@ -17,63 +17,31 @@ Note:
 """
 
 import sys
-import re
+import argparse
 from uniform_sphere import UniformSphere
-
-def parse_arguments(args):
-    """
-    Parse command line arguments in the format param=value.
-    
-    Args:
-        args: Command line arguments
-        
-    Returns:
-        dict: Dictionary of parameter names and values
-    """
-    params = {}
-    
-    for arg in args:
-        # Match param=value format
-        match = re.match(r'(\w+)=([\d\.]+)', arg)
-        if match:
-            param_name, param_value = match.groups()
-            params[param_name] = float(param_value)
-        else:
-            print(f"Warning: Ignoring malformed argument '{arg}'. Use format 'param=value'.")
-    
-    return params
 
 def main():
     """Main entry point for the script."""
-    # Skip the script name in sys.argv[0]
-    args = sys.argv[1:]
+    parser = argparse.ArgumentParser(description='Calculate and display physical properties of a uniform sphere.')
     
-    if not args:
-        print("Usage: python sphere_properties.py mass=1000 radius=10")
-        print("Optional initial frequency: freq=<value>")
-        sys.exit(1)
+    # Required parameters
+    parser.add_argument('--mass', type=float, required=True, help='Mass of the sphere in kilograms')
+    parser.add_argument('--radius', type=float, required=True, help='Radius of the sphere in meters')
     
-    # Parse the arguments
-    params = parse_arguments(args)
+    # Optional parameter
+    parser.add_argument('--freq', type=float, default=0.0, help='Rotational frequency in hertz (defaults to 0)')
     
-    # Check required parameters
-    if 'mass' not in params:
-        print("Error: 'mass' parameter is required (in kg)")
-        sys.exit(1)
+    args = parser.parse_args()
     
-    if 'radius' not in params:
-        print("Error: 'radius' parameter is required (in meters)")
-        sys.exit(1)
-    
-    # Create the sphere
-    # Handle initial rotational frequency - if it's 0 or not provided, set it to None
-    rotational_freq = params.get('freq')
+    # Handle initial rotational frequency - if it's 0, set it to None
+    rotational_freq = args.freq
     if rotational_freq == 0:
         rotational_freq = None
 
+    # Create the sphere
     sphere = UniformSphere(
-        radius=params['radius'],
-        mass=params['mass'],
+        radius=args.radius,
+        mass=args.mass,
         rotational_frequency=rotational_freq,
         name="Sphere from CLI parameters"
     )

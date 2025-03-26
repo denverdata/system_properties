@@ -144,4 +144,67 @@ Add six new calculated properties to the UniformOrbitalSystem class: Rperiod1, R
 2. Calculated angular velocity (Rang1/2) as 2π × frequency
 3. Calculated equatorial velocity (Rvel1/2) as angular velocity × radius
 4. Added appropriate display in print_properties with clear labels
+
+
+## [2025-03-26 14:27:00] - Successfully Implemented Rotational Frequency Support
+
+### Decision
+Completed and committed the implementation of rotational frequency support in the UniformOrbitalSystem class, including all supporting documentation and fixes.
+
+### Rationale
+- Implementation follows the plan documented in orbital_system_rfreq_plan.md
+- Successfully addressed the 'gravity_at_max_radius' property reference bug
+- Ensures backward compatibility while adding new rotational capabilities
+- Maintains consistent code style and documentation standards
+
+### Implementation Details
+1. Added optional rfreq1 and rfreq2 parameters to UniformOrbitalSystem constructor
+2. Implemented property getters and setters following established patterns
+3. Added rotational properties calculation in _calculate_properties
+4. Removed the reference to non-existent 'gravity_at_max_radius' property
+5. Updated memory bank with detailed implementation documentation
+6. Successfully committed all changes to the repository
+
+
+## [2025-03-26 14:54:20] - Improve Command-Line Argument Parsing
+
+### Decision
+Redesign the command-line argument parsing in orbital_properties.py, sphere_properties.py, and disc_properties.py to use a more robust approach that can handle all valid numeric formats, including scientific notation.
+
+### Rationale
+- Previous implementation used a restrictive regex pattern `r'(\w+)=([\d\.]+)'` that only accepted basic decimal numbers
+- Scientific notation (e.g., 1e6) and other valid numeric formats were being rejected
+- More robust parsing improves user experience by accepting all standard numeric notations
+- Python's built-in float() conversion already handles these formats natively
+
+### Implementation Details
+1. Replaced regex-based numeric extraction with a simpler split-and-convert approach
+2. Split arguments at the first equals sign to separate parameter names and values
+3. Used Python's native float() conversion which handles all numeric formats including scientific notation
+4. Added improved error handling with specific error messages for different failure modes
+5. Maintained backward compatibility with existing command formats
+
+
+
+## [2025-03-26 15:22:00] - Adopt Standard Argparse Module for Command-Line Interfaces
+
+### Decision
+Transition from custom argument parsing to Python's standard argparse module for all command-line interfaces in orbital_properties.py, sphere_properties.py, and disc_properties.py.
+
+### Rationale
+- Industry standard practice is to use argparse for CLI applications
+- Argparse provides automatic help generation and type conversion
+- Flag-based arguments (--param value) are more intuitive and widely used
+- Better error handling and reporting for invalid inputs
+- More maintainable and extensible code structure
+
+### Implementation Details
+1. Replaced custom parsing with argparse module in all three properties files
+2. Converted param=value format to standard --param value flag format
+3. Added proper type validation with argparse's type system
+4. Set appropriate default values for optional parameters
+5. Added automatic help text generation
+6. Successfully tested with scientific notation values (e.g., 1e3, 5e0, 1e-1)
+7. Updated documentation to reflect new command-line usage
+
 5. Tested implementation with various combinations of rotational frequencies

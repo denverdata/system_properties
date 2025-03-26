@@ -35,15 +35,16 @@ This file tracks the project's progress using a task list format.
 * Updated UniformOrbitalSystem.print_properties() to label frequency, period, and angular velocity with their specific types (2025-03-25 15:48:50)
 * Added calculated rotational properties (Rperiod1/2, Rang1/2, Rvel1/2) to UniformOrbitalSystem class (2025-03-26 11:22:00)
 * Fixed 'gravity_at_max_radius' property reference issue in orbital_system.py (2025-03-26 11:22:00)
+* Replaced custom regex-based argument parsing with Python's standard argparse module in orbital_properties.py, sphere_properties.py, and disc_properties.py for more robust command-line interface (2025-03-26 15:21:30)
+* Successfully tested all three scripts with scientific notation (e.g., 1e3, 5e0, 1e-1) using the new argparse implementation (2025-03-26 15:21:30)
+
+* Successfully implemented and committed rotational frequency support to UniformOrbitalSystem (2025-03-26 14:26:23)
 
 
 ## Current Tasks
 
-
-
-* Fix inconsistency in orbital_system.py: 'gravity_at_max_radius' property is referenced in print_properties() but marked as removed in comments (2025-03-25 14:53:30)
-
 * Modify UniformDisc class to always calculate and display rotational properties (frequency, period, angular velocity, tangential velocity) regardless of rotation state (2025-03-24 21:55:10)
+
 
 * Design and implement data series generation for physical properties (planned for next release)
 * Remove default console output in favor of configurable output methods

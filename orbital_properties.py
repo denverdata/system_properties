@@ -6,7 +6,7 @@ This script creates a UniformOrbitalSystem object with specified masses, radii,
 orbital radius, and optional rotational frequencies, then displays its physical properties.
 
 Usage:
-    python orbital_properties.py mass1=1000 mass2=100 radius1=10 radius2=5 radius_o=100 [rfreq1=0.1] [rfreq2=0.2]
+    python orbital_properties.py --mass1 1000 --mass2 100 --radius1 10 --radius2 5 --radius_o 100 [--rfreq1 0.1] [--rfreq2 0.2]
 
 Note:
     - mass1, mass2 are masses in kilograms
@@ -16,78 +16,42 @@ Note:
 """
 
 import sys
-import re
+import argparse
 from orbital_system import UniformOrbitalSystem
-
-def parse_arguments(args):
-    """
-    Parse command line arguments in the format param=value.
-    
-    Args:
-        args: Command line arguments
-        
-    Returns:
-        dict: Dictionary of parameter names and values
-    """
-    params = {}
-    
-    for arg in args:
-        # Match param=value format
-        match = re.match(r'(\w+)=([\d\.]+)', arg)
-        if match:
-            param_name, param_value = match.groups()
-            params[param_name] = float(param_value)
-        else:
-            print(f"Warning: Ignoring malformed argument '{arg}'. Use format 'param=value'.")
-    
-    return params
 
 def main():
     """Main entry point for the script."""
-    # Skip the script name in sys.argv[0]
-    args = sys.argv[1:]
-    if not args:
-        print("Usage: python orbital_properties.py mass1=1000 mass2=100 radius1=10 radius2=5 radius_o=100 [rfreq1=0.1] [rfreq2=0.2]")
-        sys.exit(1)
-        sys.exit(1)
+    parser = argparse.ArgumentParser(description='Calculate and display properties of a uniform orbital system.')
     
-    # Parse the arguments
-    params = parse_arguments(args)
+    # Required parameters
+    parser.add_argument('--mass1', type=float, required=True,
+                        help='Mass of first body in kilograms')
+    parser.add_argument('--mass2', type=float, required=True,
+                        help='Mass of second body in kilograms')
+    parser.add_argument('--radius1', type=float, required=True,
+                        help='Radius of first body in meters')
+    parser.add_argument('--radius2', type=float, required=True,
+                        help='Radius of second body in meters')
+    parser.add_argument('--radius_o', type=float, required=True,
+                        help='Orbital radius (distance between centers) in meters')
     
-    # Check required parameters
-    if 'mass1' not in params:
-        print("Error: 'mass1' parameter is required (mass of first body in kg)")
-        sys.exit(1)
+    # Optional parameters
+    parser.add_argument('--rfreq1', type=float, default=0.0,
+                       help='Rotational frequency of first body in hertz (defaults to 0)')
+    parser.add_argument('--rfreq2', type=float, default=0.0,
+                       help='Rotational frequency of second body in hertz (defaults to 0)')
     
-    if 'mass2' not in params:
-        print("Error: 'mass2' parameter is required (mass of second body in kg)")
-        sys.exit(1)
-        
-    if 'radius1' not in params:
-        print("Error: 'radius1' parameter is required (radius of first body in meters)")
-        sys.exit(1)
-        
-    if 'radius2' not in params:
-        print("Error: 'radius2' parameter is required (radius of second body in meters)")
-        sys.exit(1)
-        
-    if 'radius_o' not in params:
-        print("Error: 'radius_o' parameter is required (orbital radius in meters)")
-        sys.exit(1)
-    
-    # Get optional parameters with defaults
-    rfreq1 = params.get('rfreq1', 0)
-    rfreq2 = params.get('rfreq2', 0)
+    args = parser.parse_args()
     
     # Create the orbital system
     orbital_system = UniformOrbitalSystem(
-        m1=params['mass1'],
-        m2=params['mass2'],
-        r1=params['radius1'],
-        r2=params['radius2'],
-        r_o=params['radius_o'],
-        rfreq1=rfreq1,
-        rfreq2=rfreq2,
+        m1=args.mass1,
+        m2=args.mass2,
+        r1=args.radius1,
+        r2=args.radius2,
+        r_o=args.radius_o,
+        rfreq1=args.rfreq1,
+        rfreq2=args.rfreq2,
         name="Orbital System from CLI parameters"
     )
     
