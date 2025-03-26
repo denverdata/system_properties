@@ -32,8 +32,10 @@ This file tracks the project's progress using a task list format.
 * Successfully tested all three *_properties.py scripts with required and optional parameters (2025-03-24 21:25:00)
 
 * Modified UniformSphere.print_properties to display all properties unconditionally (2025-03-24 20:50:08)
-
 * Updated UniformOrbitalSystem.print_properties() to label frequency, period, and angular velocity with their specific types (2025-03-25 15:48:50)
+* Added calculated rotational properties (Rperiod1/2, Rang1/2, Rvel1/2) to UniformOrbitalSystem class (2025-03-26 11:22:00)
+* Fixed 'gravity_at_max_radius' property reference issue in orbital_system.py (2025-03-26 11:22:00)
+
 
 ## Current Tasks
 

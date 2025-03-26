@@ -126,3 +126,22 @@ Update the print_properties method in UniformOrbitalSystem to explicitly label f
 3. Changed "Period" to "Orbital Period"
 4. Changed "Angular Velocity" to "Orbital Angular Velocity"
 5. Tested changes with orbital_properties.py to verify correct output formatting
+
+[2025-03-26 11:22:30] - Add Calculated Rotational Properties to UniformOrbitalSystem
+
+### Decision
+Add six new calculated properties to the UniformOrbitalSystem class: Rperiod1, Rang1, Rvel1 for the first body, and Rperiod2, Rang2, Rvel2 for the second body.
+
+### Rationale
+- Provides more complete information about the rotational states of both bodies
+- Allows users to see important rotational metrics without manual calculation
+- Rotational period (inverse of frequency) is a more intuitive measure of rotation for many applications
+- Angular velocity (rad/s) and equatorial velocity (m/s) are key parameters for analyzing rotational effects
+- Consistent with the approach already implemented in UniformDisc class
+
+### Implementation Details
+1. Calculated rotational period (Rperiod1/2) as 1/frequency for non-zero frequencies (0 for non-rotating bodies)
+2. Calculated angular velocity (Rang1/2) as 2π × frequency
+3. Calculated equatorial velocity (Rvel1/2) as angular velocity × radius
+4. Added appropriate display in print_properties with clear labels
+5. Tested implementation with various combinations of rotational frequencies

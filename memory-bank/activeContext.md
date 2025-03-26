@@ -32,6 +32,7 @@ This file tracks the project's current status, including recent changes, current
 * Updated constants.py with highest available precision for gravitational constant and speed of light (2025-03-24 21:35:00)
 
 * Updated labels in UniformOrbitalSystem.print_properties() to specify property types (2025-03-25 15:48:50)
+* Added calculated rotational properties to UniformOrbitalSystem: Rperiod1/2, Rang1/2, and Rvel1/2 (2025-03-26 11:21:48)
 
 ## Open Questions/Issues
 

@@ -222,6 +222,25 @@ class UniformOrbitalSystem(BasePhysicalSystem):
         angular_velocity1 = Decimal('2') * constants.PI * self.rfreq1
         angular_velocity2 = Decimal('2') * constants.PI * self.rfreq2
         
+        # Store these angular velocities as properties
+        self._properties['Rang1'] = angular_velocity1
+        self._properties['Rang2'] = angular_velocity2
+        
+        # Calculate and store rotational periods (T = 1/f) for non-zero frequencies
+        if self.rfreq1 > Decimal('0'):
+            self._properties['Rperiod1'] = Decimal('1') / self.rfreq1
+        else:
+            self._properties['Rperiod1'] = Decimal('0')  # Zero indicates no rotation
+            
+        if self.rfreq2 > Decimal('0'):
+            self._properties['Rperiod2'] = Decimal('1') / self.rfreq2
+        else:
+            self._properties['Rperiod2'] = Decimal('0')  # Zero indicates no rotation
+        
+        # Calculate and store equatorial rotational velocities (v = ω * r)
+        self._properties['Rvel1'] = angular_velocity1 * self.r1
+        self._properties['Rvel2'] = angular_velocity2 * self.r2
+        
         # Rotational kinetic energy for each body (K_rot = 1/2 * I * ω²)
         rot_energy1 = Decimal('0.5') * body1_spin * angular_velocity1**2
         rot_energy2 = Decimal('0.5') * body2_spin * angular_velocity2**2
@@ -324,6 +343,15 @@ class UniformOrbitalSystem(BasePhysicalSystem):
         print(f"Orbital Frequency: {self._format_output(self._properties['rotational_frequency'])} Hz")
         print(f"Orbital Period: {self._format_output(self._properties['period'])} s")
         print(f"Orbital Angular Velocity: {self._format_output(self._properties['angular_velocity'])} rad/s")
+        print(f"Orbital Path Velocity: {self._format_output(self._properties['orbital_velocity'])} m/s")
+        
+        # Individual body rotation properties
+        print(f"Body 1 Rotational Period: {self._format_output(self._properties['Rperiod1'])} s")
+        print(f"Body 1 Angular Velocity: {self._format_output(self._properties['Rang1'])} rad/s")
+        print(f"Body 1 Equatorial Velocity: {self._format_output(self._properties['Rvel1'])} m/s")
+        print(f"Body 2 Rotational Period: {self._format_output(self._properties['Rperiod2'])} s")
+        print(f"Body 2 Angular Velocity: {self._format_output(self._properties['Rang2'])} rad/s")
+        print(f"Body 2 Equatorial Velocity: {self._format_output(self._properties['Rvel2'])} m/s")
     
         # Gravitational properties
         print(f"Schwarzschild Radius: {self._format_output(self._properties['schwarzschild_radius'])} m")
