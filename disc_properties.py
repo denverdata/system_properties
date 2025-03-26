@@ -39,10 +39,8 @@ def main():
     
     args = parser.parse_args()
     
-    # Handle initial rotational frequency - if it's 0, set it to None
+    # Use rotational frequency directly
     rotational_freq = args.freq
-    if rotational_freq == 0:
-        rotational_freq = None
 
     # Create the disc
     disc = UniformDisc(
