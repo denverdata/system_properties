@@ -213,7 +213,6 @@ class UniformDisc(BasePhysicalSystem):
         print(f"Schwarzschild Radius: {self._format_output(self._properties.get('schwarzschild_radius', Decimal('0')))} m")
         time_dilation = self._properties.get('gravitational_time_dilation', Decimal('0'))
         print(f"Gravitational Time Dilation: {time_dilation:.50e} (dimensionless)")
-        print(f"Gravity At Max Radius: {self._format_output(self._properties.get('gravity_at_max_radius', Decimal('0')))} m/s²")
         
         # Energy properties - always show in this order
         print(f"Total Potential Energy: {self._format_output(self._properties['gravitational_potential_energy'])} J")

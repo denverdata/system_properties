@@ -207,4 +207,61 @@ Transition from custom argument parsing to Python's standard argparse module for
 6. Successfully tested with scientific notation values (e.g., 1e3, 5e0, 1e-1)
 7. Updated documentation to reflect new command-line usage
 
+
+
+## [2025-03-26 15:29:50] - Remove Unnecessary 0 to None Conversion in disc_properties.py
+
+### Decision
+Remove the code that converts a rotational frequency of 0 to None in disc_properties.py.
+
+### Rationale
+- A frequency of 0 Hz is a legitimate physical value representing a non-rotating disc
+- The UniformDisc class already handles both 0 and None equivalently in calculations
+- Unnecessary conversion adds complexity without serving any functional purpose
+- Removing this special case handling improves code clarity
+
+### Implementation Details
+1. Removed the conditional statement that checks if rotational_freq is 0
+2. Removed the line that converts 0 to None
+3. Maintained the direct assignment of args.freq to rotational_freq
+4. Successfully tested with disc_properties.py using a rotational frequency of 0
+
+
+
+## [2025-03-26 18:54:00] - Enhance Memory Bank with Future Plans
+
+### Decision
+Update the Memory Bank with clearer future plans, including implementation of a complete test suite and visual plotting capabilities for generated data series.
+
+### Rationale
+- Provides a roadmap for future development
+- Ensures test coverage is prioritized for robustness
+- Visual data representation will make analysis more accessible
+- Documents the development trajectory for all team members
+
+### Implementation Details
+1. Added planned tasks to progress.md
+2. Updated memory bank files to reflect recent command-line interface improvements
+3. Maintained consistent documentation formatting across all files
+4. Used timestamps to track when updates were made
+
+
+## [2025-03-26 18:57:00] - Fix gravity_at_max_radius Reference in UniformDisc
+
+### Decision
+Remove the reference to the non-existent property 'gravity_at_max_radius' in the print_properties method of the UniformDisc class.
+
+### Rationale
+- Code comments on line 173 indicate that the 'gravity_at_max_radius' property was removed
+- However, the print_properties method on line 216 still referenced this property
+- This inconsistency could lead to KeyError exceptions during execution
+- Fix aligns with similar bug fix previously applied to the UniformOrbitalSystem class
+- Maintains consistency between code comments and implementation
+
+### Implementation Details
+1. Removed the line that prints 'Gravity At Max Radius' from the print_properties method
+2. No change to the _calculate_properties method was needed as the property was already removed
+3. Tested with disc_properties.py to ensure consistent output
+4. Fixed maintains the unconditional property display pattern established previously
+
 5. Tested implementation with various combinations of rotational frequencies

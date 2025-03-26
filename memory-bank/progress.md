@@ -39,9 +39,16 @@ This file tracks the project's progress using a task list format.
 * Successfully tested all three scripts with scientific notation (e.g., 1e3, 5e0, 1e-1) using the new argparse implementation (2025-03-26 15:21:30)
 
 * Successfully implemented and committed rotational frequency support to UniformOrbitalSystem (2025-03-26 14:26:23)
+* Removed unnecessary code that converted rotational frequency of 0 to None in disc_properties.py (2025-03-26 15:29:50)
+* Fixed 'gravity_at_max_radius' property reference issue in uniform_disc.py (2025-03-26 18:57:00)
+
+
 
 
 ## Current Tasks
+* Implement a complete test suite for all system classes (planned for future release)
+* Add visual plotting capabilities for generated data series (planned for future release)
+
 
 * Modify UniformDisc class to always calculate and display rotational properties (frequency, period, angular velocity, tangential velocity) regardless of rotation state (2025-03-24 21:55:10)
 

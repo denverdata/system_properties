@@ -36,6 +36,13 @@ This file tracks the project's current status, including recent changes, current
 * Updated command-line argument parsing in orbital_properties.py, sphere_properties.py, and disc_properties.py to use Python's argparse module, following best practices for CLI interfaces (2025-03-26 15:20:30)
 
 * Successfully implemented and committed rotational frequency support in UniformOrbitalSystem (2025-03-26 14:26:23)
+* Removed unnecessary code that converted rotational frequency of 0 to None in disc_properties.py, simplifying the implementation and treating 0 Hz as a proper physical value (2025-03-26 15:29:50)
+* Improved command-line interfaces in orbital_properties.py, sphere_properties.py, and disc_properties.py by implementing Python's argparse module, allowing for more robust parameter handling including scientific notation values (2025-03-26 18:53:00)
+* Fixed inconsistency in UniformDisc class by removing reference to non-existent 'gravity_at_max_radius' property in the print_properties method (2025-03-26 18:57:00)
+
+
+
+
 
 ## Open Questions/Issues
 
