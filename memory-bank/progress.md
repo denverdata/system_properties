@@ -40,6 +40,8 @@ This file tracks the project's progress using a task list format.
 
 * Successfully implemented and committed rotational frequency support to UniformOrbitalSystem (2025-03-26 14:26:23)
 * Removed unnecessary code that converted rotational frequency of 0 to None in disc_properties.py (2025-03-26 15:29:50)
+* Updated inertia_frequency_comparison.py to create a combined plot for both rotational and harmonic frequencies vs inertia, and removed individual system plots (2025-03-28 15:23:00)
+
 * Fixed 'gravity_at_max_radius' property reference issue in uniform_disc.py (2025-03-26 18:57:00)
 
 

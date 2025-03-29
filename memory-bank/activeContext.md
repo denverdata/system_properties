@@ -25,6 +25,8 @@ This file tracks the project's current status, including recent changes, current
 * Created and successfully tested demonstration script (2025-03-23 01:21:56)
 * Decided to implement data series generation with CSV output capabilities (2025-03-23 02:34:30)
 * Removed gravitational binding energy calculation from UniformSphere class (2025-03-24 20:27:04)
+* Modified inertia_frequency_comparison.py to create a single combined plot for rotational and harmonic frequencies vs inertia and removed individual system plots (2025-03-28 15:23:00)
+
 * Reviewed uniform_sphere.py implementation and confirmed recent code changes (2025-03-24 21:17:55)
 
 * Removed conditional display logic from UniformSphere print_properties method (2025-03-24 20:48:27)

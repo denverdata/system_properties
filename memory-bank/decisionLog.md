@@ -265,3 +265,11 @@ Remove the reference to the non-existent property 'gravity_at_max_radius' in the
 4. Fixed maintains the unconditional property display pattern established previously
 
 5. Tested implementation with various combinations of rotational frequencies
+
+[2025-03-28 15:24:31] - Optimized plots in inertia_frequency_comparison.py
+
+Decision: Combine rotational and harmonic frequency plots into a single plot for better comparison, and remove individual system plots to streamline output.
+
+Rationale: This change improves data visualization by allowing direct comparison between rotational and harmonic frequencies across all systems in a single view. It also reduces output clutter by removing redundant individual system plots.
+
+Implications: More efficient visualization of frequency relationships across different physical systems. The script now generates only two plots: the combined frequencies plot and the surface velocity plot.

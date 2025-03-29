@@ -22,4 +22,8 @@ PI = Decimal('3.1415926535')
 # Exact defined value in SI system
 SPEED_OF_LIGHT = Decimal('299792458')  # Exact by definition in SI system
 
+# Bohr radius in meters
+# CODATA 2018 value with high precision
+BOHR_RADIUS = Decimal('5.29177210903e-11')  # meters
+
 # Other constants can be added as needed
