@@ -27,6 +27,8 @@ import constants
 from tabulate import tabulate
 import matplotlib.pyplot as plt
 import numpy as np
+import seaborn as sns
+import pandas as pd
 import os
 
 # Create a plots directory if it doesn't exist
@@ -198,55 +200,61 @@ def plot_combined_data(all_systems_data):
     # 2. Create a single combined plot for both Rotational and Harmonic Frequencies vs Inertia
     plt.figure(figsize=(12, 8))
     
-    # Plot both frequency types with different markers
-    for i in range(len(all_inertias)):
-        system_idx = i // 3
-        variant_idx = i % 3
+    # Prepare data for plotting
+    inertia_array = np.array(all_inertias)
+    rot_freq_array = np.array(all_rotational_freqs)
+    harm_freq_array = np.array(all_harmonic_freqs)
+    
+    # Get system indices for coloring by system type
+    system_indices = np.array([i // 3 for i in range(len(all_inertias))])
+    
+    # Create DataFrame with appropriate columns for plotting
+    df = pd.DataFrame({
+        'inertia': all_inertias,
+        'rot_freq': all_rotational_freqs,
+        'harm_freq': all_harmonic_freqs,
+        'system_type': system_indices
+    })
+    
+    # Colors for the three system types
+    colors = ['blue', 'green', 'red']
+    
+    # Reorganize data for each system type
+    for i, sys_type in enumerate([0, 1, 2]):
+        # Filter data for this system type
+        sys_data = df[df['system_type'] == sys_type]
         
-        # Rotational frequency (using variant markers)
-        plt.scatter(all_inertias[i], all_rotational_freqs[i],
-                  color=system_colors[system_idx],
-                  marker=variant_markers[variant_idx],
-                  s=100,
-                  edgecolor='black',
-                  label=f"Rot. {all_labels[i]}" if i < 9 else "")
+        # Sort by inertia for proper line connections
+        sys_data = sys_data.sort_values('inertia')
         
-        # Harmonic frequency (using diamond marker)
-        plt.scatter(all_inertias[i], all_harmonic_freqs[i],
-                  color=system_colors[system_idx],
-                  marker='D',  # Diamond marker for harmonic frequency
-                  s=100,
-                  edgecolor='white',
-                  label=f"Harm. {all_labels[i]}" if i < 9 else "")
+        # Plot rotational frequencies with blue line
+        plt.plot(sys_data['inertia'], sys_data['rot_freq'], 'o-',
+               color='blue', markersize=8, markerfacecolor='black', markeredgecolor='blue')
+        
+        # Plot harmonic frequencies with red line
+        plt.plot(sys_data['inertia'], sys_data['harm_freq'], 'o-',
+               color='red', markersize=8, markerfacecolor='black', markeredgecolor='red')
     
-    # Add 1e0, 1e0 reference point
-    plt.scatter([1.0], [1.0], color='red', marker='x', s=100)
-    plt.annotate("(1e0, 1e0)", xy=(1.0, 1.0), xytext=(1.2, 1.2),
-                arrowprops=dict(arrowstyle="->", color='red'),
-                bbox=dict(boxstyle="round,pad=0.3", fc="yellow", alpha=0.7))
+    # Add origin point with + marker
+    plt.scatter([1.0], [1.0], color='black', marker='+', s=150)
     
-    # Add legend for systems and variants
-    legend_elements = []
-    for i, system in enumerate(all_systems_data):
-        for j, variant in enumerate(['Variant 1', 'Reference', 'Variant 2']):
-            label = f"{system['name'].split('(')[0]} {variant}"
-            # System variant for rotational frequency
-            legend_elements.append(plt.Line2D([0], [0], marker=variant_markers[j], color=system_colors[i],
-                              markersize=10, linestyle='None', label=label))
-    
-    # Add frequency type indicators to legend
-    legend_elements.append(plt.Line2D([0], [0], marker='o', color='gray', markersize=10,
-                         linestyle='None', label='Rotational Frequency'))
-    legend_elements.append(plt.Line2D([0], [0], marker='D', color='gray', markersize=10,
-                         linestyle='None', label='Harmonic Frequency'))
-    
-    plt.legend(handles=legend_elements, loc='best')
+    # Customize plot
     plt.xscale('log')
     plt.yscale('log')
     plt.xlabel('Moment of Inertia (kg·m²)')
     plt.ylabel('Frequency (Hz)')
-    plt.title('Combined Rotational and Harmonic Frequencies vs Inertia for All Systems')
-    plt.grid(True, which="both", ls="--")
+    plt.title('Combined Rotational and Harmonic Frequencies vs Inertia')
+    
+    # Add legend manually since seaborn's regplot doesn't automatically add to legend
+    legend_elements = [
+        plt.Line2D([0], [0], color='blue', linestyle='-', label='Rotational Frequency'),
+        plt.Line2D([0], [0], color='red', linestyle='-', label='Harmonic Frequency'),
+        plt.Line2D([0], [0], color='black', marker='+', linestyle='None', label='Origin (1e0, 1e0)')
+    ]
+    plt.legend(handles=legend_elements)
+    
+    # Show the plot
+    plt.tight_layout()
     plt.savefig('plots/combined_frequencies.png')
     plt.close()
 
