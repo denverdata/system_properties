@@ -40,6 +40,8 @@ This file tracks the project's progress using a task list format.
 
 * Successfully implemented and committed rotational frequency support to UniformOrbitalSystem (2025-03-26 14:26:23)
 * Removed unnecessary code that converted rotational frequency of 0 to None in disc_properties.py (2025-03-26 15:29:50)
+* Performed repository maintenance by removing the accidentally added embedded git repository (RooFlow) (2025-03-29 05:48:00)
+
 * Updated inertia_frequency_comparison.py to create a combined plot for both rotational and harmonic frequencies vs inertia, and removed individual system plots (2025-03-28 15:23:00)
 
 * Fixed 'gravity_at_max_radius' property reference issue in uniform_disc.py (2025-03-26 18:57:00)
@@ -50,14 +52,11 @@ This file tracks the project's progress using a task list format.
 ## Current Tasks
 * Implement a complete test suite for all system classes (planned for future release)
 * Add visual plotting capabilities for generated data series (planned for future release)
-
-
 * Modify UniformDisc class to always calculate and display rotational properties (frequency, period, angular velocity, tangential velocity) regardless of rotation state (2025-03-24 21:55:10)
-
-
 * Design and implement data series generation for physical properties (planned for next release)
 * Remove default console output in favor of configurable output methods
 * Add CSV export functionality for generated data series
+* Update inertia_frequency_comparison.py with requested taxonomy changes, add Small-scale system, ensure 8-digit precision in scientific notation (2025-03-30 03:18:30)
 
 ## Next Steps
 

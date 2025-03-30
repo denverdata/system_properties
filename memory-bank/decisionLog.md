@@ -273,3 +273,22 @@ Decision: Combine rotational and harmonic frequency plots into a single plot for
 Rationale: This change improves data visualization by allowing direct comparison between rotational and harmonic frequencies across all systems in a single view. It also reduces output clutter by removing redundant individual system plots.
 
 Implications: More efficient visualization of frequency relationships across different physical systems. The script now generates only two plots: the combined frequencies plot and the surface velocity plot.
+
+## [2025-03-29 05:48:00] - Repository Maintenance - Remove Embedded Repository
+
+### Decision
+Removed an accidentally added embedded git repository (RooFlow) from the main repository index.
+
+### Rationale
+- Embedded git repositories cause issues with cloning the outer repository
+- Git's warning indicated this was not the intended behavior
+- Proper submodule usage requires explicit submodule commands
+- Keeping the directory while removing it from git index maintains local access to files
+
+### Implementation Details
+1. Identified embedded repository warning after running git status
+2. Initially committed all changes to the repository
+3. Used git rm --cached RooFlow to remove the directory from git index
+4. Created a follow-up commit to properly document the removal
+5. Files remain available locally but won't be tracked in git
+

@@ -34,19 +34,21 @@ import os
 # Create a plots directory if it doesn't exist
 os.makedirs("plots", exist_ok=True)
 
-# Define the reference systems
+# Define the reference systems with 8 digits of precision for scientific notation
 reference_systems = [
-    {"mass": "1e-30", "radius": str(constants.BOHR_RADIUS), "name": "High Precision System (m=1e-30, r=Bohr radius)"},
-    {"mass": "1e3", "radius": "10", "name": "Medium Mass System (m=1e3, r=10m)"},
-    {"mass": "1e30", "radius": "1e8", "name": "High Mass System (m=1e30, r=1e8m)"}
+    {"mass": "1.00000000e-30", "radius": str(constants.BOHR_RADIUS), "name": "Quantum-scale System (m=1e-30, r=Bohr radius)"},
+    {"mass": "1.00000000e+03", "radius": "1.00000000e+01", "name": "Human-scale System (m=1e3, r=10m)"},
+    {"mass": "1.00000000e+30", "radius": "1.00000000e+08", "name": "Cosmic-scale System (m=1e30, r=1e8m)"},
+    {"mass": "1.00000000e-20", "radius": "1.00000000e-10", "name": "Small-scale System (m=1e-20, r=1e-10m)"}
 ]
 
 def create_system_variants(mass, reference_radius):
     """
-    Create three system variants for a given mass:
-    1. Variant 1: r = 4/3 * Rs (Schwarzschild radius)
+    Create four system variants for a given mass:
+    1. 1/2 Dilation Radius Variant: r = 4/3 * Rs (Schwarzschild radius)
     2. Reference: r = reference_radius
-    3. Variant 2: r = 1e5 * Rs
+    3. "0" Dilation Radius Variant: r = 1e5 * Rs
+    4. Additional point: m = 1e20 kg, r = 1e10 m
     
     First creates the reference system, then extracts its calculated Schwarzschild radius
     to create the variant systems.
@@ -56,7 +58,7 @@ def create_system_variants(mass, reference_radius):
         reference_radius (str): Reference radius in m as a string
     
     Returns:
-        tuple: (variant1, reference, variant2) - three UniformSphere objects
+        tuple: (variant1, reference, variant2, variant3) - four UniformSphere objects
     """
     # Convert to Decimal for precision
     mass_decimal = Decimal(mass)
@@ -72,61 +74,75 @@ def create_system_variants(mass, reference_radius):
     # Get the Schwarzschild radius from the reference system's properties
     rs = reference._properties["schwarzschild_radius"]
     
-    # Create the two variant systems using the same Schwarzschild radius
+    # Create the variant systems
     variant1 = UniformSphere(
         radius=Decimal('4') / Decimal('3') * rs,
         mass=mass_decimal,
-        name=f"Variant 1 (4/3 Rs)"
+        name=f"1/2 Dilation Radius Variant"
     )
     
     variant2 = UniformSphere(
         radius=Decimal('1e5') * rs,
         mass=mass_decimal,
-        name=f"Variant 2 (1e5 Rs)"
+        name=f"\"0\" Dilation Radius Variant"
     )
     
-    return variant1, reference, variant2
+    # Create the fourth data point with m=1e20, r=1e10
+    variant3 = UniformSphere(
+        radius=Decimal('1.00000000e10'),
+        mass=Decimal('1.00000000e20'),
+        name="Additional Point"
+    )
+    
+    return variant1, reference, variant2, variant3
 
-def format_value(value):
-    """Format a value for tabular display"""
-    if isinstance(value, Decimal):
-        return f"{value:.8e}"
-    return str(value)
-
-def create_comparison_table(variant1, reference, variant2):
+def create_comparison_table(variant1, reference, variant2, variant3):
     """
-    Create a comparison table between three system variants.
+    Create a comparison table between four system variants.
     
     Args:
-        variant1, reference, variant2: UniformSphere objects
+        variant1, reference, variant2, variant3: UniformSphere objects
         
     Returns:
         tuple: (headers, rows) for tabulate
     """
     # Create table headers
-    headers = ["Property", "Variant 1 (4/3 Rs)", "Reference", "Variant 2 (1e5 Rs)"]
+    headers = ["Property", "1/2 Dilation Radius Variant", "Reference", "\"0\" Dilation Radius Variant", "Additional Point"]
     
-    # Define rows with properties to display
+    # Using tabulate's floatfmt parameter to force 8-digit scientific notation for all numbers
+    float_format = ".8e"
+    
+    # Define rows with raw values, formatting will be handled by tabulate
     rows = [
-        ["Mass (kg)", format_value(variant1.mass), format_value(reference.mass), format_value(variant2.mass)],
-        ["Radius (m)", format_value(variant1.radius), format_value(reference.radius), format_value(variant2.radius)],
-        ["Schwarzschild radius (m)", format_value(variant1._properties["schwarzschild_radius"]),
-                                    format_value(reference._properties["schwarzschild_radius"]),
-                                    format_value(variant2._properties["schwarzschild_radius"])],
-        ["Surface velocity from 1N·m (m/s)", format_value(variant1._properties["v_from_1N"]),
-                                           format_value(reference._properties["v_from_1N"]),
-                                           format_value(variant2._properties["v_from_1N"])],
-        ["Rotational freq from 1N·m (Hz)", format_value(variant1._properties["f_from_1N"]),
-                                          format_value(reference._properties["f_from_1N"]),
-                                          format_value(variant2._properties["f_from_1N"])],
-        ["Harmonic frequency (Hz)", format_value(variant1._properties["vibrational_frequency"]),
-                                  format_value(reference._properties["vibrational_frequency"]),
-                                  format_value(variant2._properties["vibrational_frequency"])]
+        ["Mass (kg)", variant1.mass, reference.mass, variant2.mass, variant3.mass],
+        ["Radius (m)", variant1.radius, reference.radius, variant2.radius, variant3.radius],
+        ["Schwarzschild radius (m)", variant1._properties["schwarzschild_radius"],
+                                    reference._properties["schwarzschild_radius"],
+                                    variant2._properties["schwarzschild_radius"],
+                                    variant3._properties["schwarzschild_radius"]],
+        ["Surface velocity from 1N·m (m/s)", variant1._properties["v_from_1N"],
+                                           reference._properties["v_from_1N"],
+                                           variant2._properties["v_from_1N"],
+                                           variant3._properties["v_from_1N"]],
+        ["Rotational freq from 1N·m (Hz)", variant1._properties["f_from_1N"],
+                                          reference._properties["f_from_1N"],
+                                          variant2._properties["f_from_1N"],
+                                          variant3._properties["f_from_1N"]],
+        ["Harmonic frequency (Hz)", variant1._properties["vibrational_frequency"],
+                                  reference._properties["vibrational_frequency"],
+                                  variant2._properties["vibrational_frequency"],
+                                  variant3._properties["vibrational_frequency"]]
     ]
+    
+    # Convert all numeric values to floats to ensure consistent formatting
+    for i in range(1, len(rows)):
+        for j in range(1, len(rows[i])):
+            if isinstance(rows[i][j], Decimal):
+                rows[i][j] = float(rows[i][j])
     
     return headers, rows
 
-def plot_system_properties(variant1, reference, variant2, system_name):
+def plot_system_properties(variant1, reference, variant2, variant3, system_name):
     """
     This function is disabled as we only want combined plots.
     Individual system plots are no longer generated.
@@ -146,28 +162,35 @@ def plot_combined_data(all_systems_data):
     all_rotational_freqs = []
     all_harmonic_freqs = []
     all_labels = []
-    system_colors = ['blue', 'green', 'red']
-    variant_markers = ['o', 's', '^']
+    system_colors = ['blue', 'green', 'red', 'purple']
+    variant_markers = ['o', 's', '^', 'd']  # 'd' for diamond marker
     
     for i, system_data in enumerate(all_systems_data):
         system_name = system_data['name']
         
-        for j, variant in enumerate(['variant1', 'reference', 'variant2']):
+        for j, variant in enumerate(['variant1', 'reference', 'variant2', 'variant3']):
             all_inertias.append(float(system_data[variant]._properties["moment_of_inertia"]))
             all_velocities.append(float(system_data[variant]._properties["v_from_1N"]))
             all_rotational_freqs.append(float(system_data[variant]._properties["f_from_1N"]))
             all_harmonic_freqs.append(float(system_data[variant]._properties["vibrational_frequency"]))
             
             # Create label
-            variant_name = 'Var1' if variant == 'variant1' else ('Ref' if variant == 'reference' else 'Var2')
+            if variant == 'variant1':
+                variant_name = '1/2 Dilation Radius'
+            elif variant == 'reference':
+                variant_name = 'Ref'
+            elif variant == 'variant2':
+                variant_name = '"0" Dilation Radius'
+            else:  # variant3
+                variant_name = 'Additional Point'
             all_labels.append(f"{system_name.split('(')[0]} {variant_name}")
     
     # 1. Create combined Surface Velocity vs Inertia plot
     plt.figure(figsize=(12, 8))
     
     for i in range(len(all_inertias)):
-        system_idx = i // 3
-        variant_idx = i % 3
+        system_idx = i // 4
+        variant_idx = i % 4
         plt.scatter(all_inertias[i], all_velocities[i],
                   color=system_colors[system_idx],
                   marker=variant_markers[variant_idx],
@@ -182,10 +205,10 @@ def plot_combined_data(all_systems_data):
     # Add legend
     legend_elements = []
     for i, system in enumerate(all_systems_data):
-        for j, variant in enumerate(['Variant 1', 'Reference', 'Variant 2']):
+        for j, variant in enumerate(['1/2 Dilation Radius Variant', 'Reference', '"0" Dilation Radius Variant', 'Additional Point']):
             label = f"{system['name'].split('(')[0]} {variant}"
             legend_elements.append(plt.Line2D([0], [0], marker=variant_markers[j], color=system_colors[i],
-                              markersize=10, linestyle='None', label=label))
+                               markersize=10, linestyle='None', label=label))
     
     plt.legend(handles=legend_elements, loc='best')
     plt.xscale('log')
@@ -206,7 +229,7 @@ def plot_combined_data(all_systems_data):
     harm_freq_array = np.array(all_harmonic_freqs)
     
     # Get system indices for coloring by system type
-    system_indices = np.array([i // 3 for i in range(len(all_inertias))])
+    system_indices = np.array([i // 4 for i in range(len(all_inertias))])
     
     # Create DataFrame with appropriate columns for plotting
     df = pd.DataFrame({
@@ -216,11 +239,11 @@ def plot_combined_data(all_systems_data):
         'system_type': system_indices
     })
     
-    # Colors for the three system types
-    colors = ['blue', 'green', 'red']
+    # Colors for the system types
+    colors = ['blue', 'green', 'red', 'purple']
     
     # Reorganize data for each system type
-    for i, sys_type in enumerate([0, 1, 2]):
+    for i, sys_type in enumerate([0, 1, 2, 3]):
         # Filter data for this system type
         sys_data = df[df['system_type'] == sys_type]
         
@@ -271,22 +294,23 @@ def main():
         print(f"\n\n{system['name']}")
         print("-" * 80)
         
-        # Create the three variants
-        variant1, reference, variant2 = create_system_variants(system['mass'], system['radius'])
+        # Create the four variants
+        variant1, reference, variant2, variant3 = create_system_variants(system['mass'], system['radius'])
         
         # Create and display the comparison table
-        headers, rows = create_comparison_table(variant1, reference, variant2)
-        print(tabulate(rows, headers=headers, tablefmt="grid"))
+        headers, rows = create_comparison_table(variant1, reference, variant2, variant3)
+        print(tabulate(rows, headers=headers, tablefmt="grid", floatfmt=".8e"))
         
         # Plot individual system properties
-        plot_system_properties(variant1, reference, variant2, system['name'])
+        plot_system_properties(variant1, reference, variant2, variant3, system['name'])
         
         # Save system data for combined plotting
         all_systems_data.append({
             'name': system['name'],
             'variant1': variant1,
             'reference': reference,
-            'variant2': variant2
+            'variant2': variant2,
+            'variant3': variant3
         })
         
         # Add some space between tables

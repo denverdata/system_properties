@@ -26,22 +26,18 @@ This file tracks the project's current status, including recent changes, current
 * Decided to implement data series generation with CSV output capabilities (2025-03-23 02:34:30)
 * Removed gravitational binding energy calculation from UniformSphere class (2025-03-24 20:27:04)
 * Modified inertia_frequency_comparison.py to create a single combined plot for rotational and harmonic frequencies vs inertia and removed individual system plots (2025-03-28 15:23:00)
-
 * Reviewed uniform_sphere.py implementation and confirmed recent code changes (2025-03-24 21:17:55)
-
 * Removed conditional display logic from UniformSphere print_properties method (2025-03-24 20:48:27)
-
 * Updated constants.py with highest available precision for gravitational constant and speed of light (2025-03-24 21:35:00)
-
 * Updated labels in UniformOrbitalSystem.print_properties() to specify property types (2025-03-25 15:48:50)
 * Added calculated rotational properties to UniformOrbitalSystem: Rperiod1/2, Rang1/2, and Rvel1/2 (2025-03-26 11:21:48)
 * Updated command-line argument parsing in orbital_properties.py, sphere_properties.py, and disc_properties.py to use Python's argparse module, following best practices for CLI interfaces (2025-03-26 15:20:30)
-
 * Successfully implemented and committed rotational frequency support in UniformOrbitalSystem (2025-03-26 14:26:23)
 * Removed unnecessary code that converted rotational frequency of 0 to None in disc_properties.py, simplifying the implementation and treating 0 Hz as a proper physical value (2025-03-26 15:29:50)
 * Improved command-line interfaces in orbital_properties.py, sphere_properties.py, and disc_properties.py by implementing Python's argparse module, allowing for more robust parameter handling including scientific notation values (2025-03-26 18:53:00)
 * Fixed inconsistency in UniformDisc class by removing reference to non-existent 'gravity_at_max_radius' property in the print_properties method (2025-03-26 18:57:00)
-
+* Performed repository maintenance by removing the accidentally added embedded git repository (RooFlow) while keeping it locally (2025-03-29 05:48:00)
+* Working on updating inertia_frequency_comparison.py with taxonomy changes, adding additional system and data point, and ensuring precise scientific notation formatting (2025-03-30 03:17:45)
 
 
 
