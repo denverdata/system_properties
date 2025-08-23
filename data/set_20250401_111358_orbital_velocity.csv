@@ -1,0 +1,7 @@
+system_name,variant_name,system_index,variant_index,moment_of_inertia,surface_velocity,label,system_color,variant_marker
+Cosmic System,Low Orbital Radius,0,0,3.850691987409606e+47,1.8066882583351722e-39,Cosmic System Low Orbital Radius,blue,o
+Cosmic System,Reference,0,1,5.1872311296323516e+47,2.8841190624926653e-37,Cosmic System Reference,blue,s
+Cosmic System,High Orbital Radius,0,2,3.8507753745880335e+47,3.085149110130216e-39,Cosmic System High Orbital Radius,blue,^
+Quantum System,Low Orbital Radius,1,0,2.5495037563990406e-51,2.074589387221183e+40,Quantum System Low Orbital Radius,green,o
+Quantum System,Medium Orbital Radius,1,2,4.7496797363995414e-58,5.932821066660143e+42,Quantum System Medium Orbital Radius,green,^
+Quantum System,High Orbital Radius,1,2,4.7496797363995414e-58,5.932821066660143e+42,Quantum System High Orbital Radius,green,^

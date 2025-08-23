@@ -20,6 +20,10 @@ This file provides a high-level overview of the project and the expected product
 * Scientific notation output format (e.g., 1.2345678e-6)
 * Full Newtonian or Keplerian equations for all calculations
 * Configurable data series generation with single or dual parameter variation
+* Multi-scale orbital system analysis (Cosmic to Quantum scales)
+* Relativistic reference points using Schwarzschild radius
+* Visualization of inertia-frequency relationships across different physical scales
+
 * CSV output functionality for data analysis and visualization
 
 ## Overall Architecture
@@ -30,6 +34,9 @@ This file provides a high-level overview of the project and the expected product
 * Property calculation and output functions
 
 *2025-03-23 02:36:20 - Updated key features to include data series generation and CSV output functionality*
+
+*2025-04-01 07:17:30 - Added multi-scale orbital system analysis capabilities, from cosmic (Sun-Earth) to quantum (Hydrogen atom) scales*
+
 
 ---
 *2025-03-23 01:17:20 - Added project goals, key features, and architectural overview based on projectBrief.md*

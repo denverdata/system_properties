@@ -156,7 +156,7 @@ class UniformSphere(BasePhysicalSystem):
         time_dilation_term = Decimal('2') * constants.G * self.mass / (self.radius * constants.SPEED_OF_LIGHT ** 2)
         
         # For precision, avoid subtraction from 1 when the term is very small
-        if time_dilation_term < Decimal('1e-15'):
+        if time_dilation_term < Decimal('1e-50'):
             # Use approximation 1 - x/2 for sqrt(1-x) when x is very small
             self._properties['gravitational_time_dilation'] = Decimal('1') - (time_dilation_term / Decimal('2'))
         else:
@@ -199,6 +199,7 @@ class UniformSphere(BasePhysicalSystem):
         # V from 1N - velocity resulting from 1N of torque for 1s about axis of least resistance
         # Using the angular velocity ω = 1/I calculated above
         # Linear velocity at edge: v = ω·r = r/I
+        # TODO: This should use angular velocity and radius
         self._properties['v_from_1N'] = self.radius / self._properties['moment_of_inertia']
     
     def print_properties(self):

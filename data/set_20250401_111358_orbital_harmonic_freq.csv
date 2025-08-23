@@ -1,0 +1,7 @@
+system_name,variant_name,system_index,variant_index,moment_of_inertia,harmonic_frequency,label,system_color,variant_marker
+Cosmic System,Low Orbital Radius,0,0,3.850691987409606e+47,7418.008579264852,Cosmic System Low Orbital Radius,blue,o
+Cosmic System,Reference,0,1,5.1872311296323516e+47,3.169156212426825e-08,Cosmic System Reference,blue,s
+Cosmic System,High Orbital Radius,0,2,3.8507753745880335e+47,4.514456256255788e-05,Cosmic System High Orbital Radius,blue,^
+Quantum System,Low Orbital Radius,1,0,2.5495037563990406e-51,0.00013817694036319535,Quantum System Low Orbital Radius,green,o
+Quantum System,Medium Orbital Radius,1,2,4.7496797363995414e-58,5.365534362162893e+52,Quantum System Medium Orbital Radius,green,^
+Quantum System,High Orbital Radius,1,2,4.7496797363995414e-58,1.696730944833351e+45,Quantum System High Orbital Radius,green,^

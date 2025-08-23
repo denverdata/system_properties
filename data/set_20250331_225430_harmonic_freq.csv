@@ -1,0 +1,17 @@
+system_name,variant_name,system_index,variant_index,moment_of_inertia,harmonic_frequency,label,system_color,variant_marker
+Quantum-scale System,1/2 Dilation Radius,0,0,1.5686501359683304e-144,1.4754463364505028e+64,Quantum-scale System 1/2 Dilation Radius,blue,o
+Quantum-scale System,Reference,0,1,1.1201140821563125e-51,3.3777017125176084e-06,Quantum-scale System Reference,blue,s
+Quantum-scale System,"""0"" Dilation Radius",0,2,8.823657014821857e-135,7.183424363220419e+56,"Quantum-scale System ""0"" Dilation Radius",blue,^
+Quantum-scale System,Additional Point,0,3,4e+39,1.3002384166208827e-11,Quantum-scale System Additional Point,blue,d
+Human-scale System,1/2 Dilation Radius,1,0,1.5686501359683304e-45,1.4754463364505027e+31,Human-scale System 1/2 Dilation Radius,green,o
+Human-scale System,Reference,1,1,40000.0,1.3002384166208829e-06,Human-scale System Reference,green,s
+Human-scale System,"""0"" Dilation Radius",1,2,8.823657014821857e-36,7.183424363220419e+23,"Human-scale System ""0"" Dilation Radius",green,^
+Human-scale System,Additional Point,1,3,4e+39,1.3002384166208827e-11,Human-scale System Additional Point,green,d
+Cosmic-scale System,1/2 Dilation Radius,2,0,1.5686501359683303e+36,14754.463364505027,Cosmic-scale System 1/2 Dilation Radius,red,o
+Cosmic-scale System,Reference,2,1,4e+45,0.0013002384166208828,Cosmic-scale System Reference,red,s
+Cosmic-scale System,"""0"" Dilation Radius",2,2,8.823657014821857e+45,0.0007183424363220419,"Cosmic-scale System ""0"" Dilation Radius",red,^
+Cosmic-scale System,Additional Point,2,3,4e+39,1.3002384166208827e-11,Cosmic-scale System Additional Point,red,d
+Small-scale System,1/2 Dilation Radius,3,0,1.5686501359683303e-114,1.4754463364505026e+54,Small-scale System 1/2 Dilation Radius,purple,o
+Small-scale System,Reference,3,1,4e-41,0.13002384166208827,Small-scale System Reference,purple,s
+Small-scale System,"""0"" Dilation Radius",3,2,8.823657014821857e-105,7.183424363220419e+46,"Small-scale System ""0"" Dilation Radius",purple,^
+Small-scale System,Additional Point,3,3,4e+39,1.3002384166208827e-11,Small-scale System Additional Point,purple,d

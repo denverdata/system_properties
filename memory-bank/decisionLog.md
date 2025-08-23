@@ -292,3 +292,50 @@ Removed an accidentally added embedded git repository (RooFlow) from the main re
 4. Created a follow-up commit to properly document the removal
 5. Files remain available locally but won't be tracked in git
 
+
+## [2025-04-01 03:55:00] - Create Separate Data Preparation and Plotting Scripts
+
+### Decision
+Separate the data generation and plotting functionality of inertia_frequency_comparison.py into two separate scripts: inertia_frequency_comparison_dataprep.py for data generation and inertia_frequency_plotter.py for visualization.
+
+### Rationale
+- Separating concerns improves modularity and maintainability
+- Pre-generated data can be reused for different visualization approaches
+- CSV files provide a standard interchange format between scripts
+- Allows for visualization without recalculating physical properties
+- Enables easier comparison of different plotting methods
+
+### Implementation Details
+1. Created inertia_frequency_comparison_dataprep.py to generate and export data to CSV files
+2. Developed inertia_frequency_plotter.py to read CSV files and create identical plots to the original script
+3. Maintained logarithmic scaling in the plots to properly visualize values spanning many orders of magnitude
+4. Preserved the same visual style, markers, colors, and annotations as the original plots
+5. Added command-line argument support for flexible file path specification
+
+
+
+## [2025-04-01 07:16:00] - Create Specialized Orbital System Scripts
+
+### Decision
+Create dedicated scripts for modeling and analyzing specific orbital systems: orbital_inertia_frequency_dataprep.py for generating data about cosmic and quantum scale orbital systems, and orbital_inertia_frequency_plotter.py for visualizing this data.
+
+### Rationale
+- Different orbital systems (cosmic and quantum) require specific parameterization that would clutter the general-purpose implementation
+- Specialized scripts allow for precise modeling of specific physical scenarios
+- Separation of cosmic (Sun-Earth) and quantum (Hydrogen atom) systems makes comparisons across scales more manageable
+- Including Schwarzschild radius reference points enables exploration of relativistic effects
+- Maintaining the same data structure and visualization format ensures consistency across the physics modeling system
+
+### Implementation Details
+1. Created orbital_inertia_frequency_dataprep.py to model two specific orbital systems:
+   - Cosmic System (Sun-Earth): Using actual physical parameters for Sun and Earth
+   - Quantum System (Hydrogen atom): Using actual physical parameters for proton and electron
+2. Implemented variants for each system at different orbital radii relative to Schwarzschild radius:
+   - Cosmic: Low (4/3 Rs), Reference (Earth's actual orbit), High (4e5 Rs)
+   - Quantum: Low (Bohr radius), Medium (4e5 Rs), High (4e10 Rs)
+3. Developed orbital_inertia_frequency_plotter.py to create visualizations identical in style to inertia_frequency_plotter.py
+4. Maintained consistent data structures and CSV export/import format for compatibility
+5. Preserved logarithmic scaling to visualize the extreme ranges of values across these systems
+
+[2025-04-01 08:55:08] - Added 'orbital_frequency' property to orbital_system.py for clarity, mirroring 'rotational_frequency'.
+

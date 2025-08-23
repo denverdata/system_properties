@@ -180,8 +180,8 @@ class UniformDisc(BasePhysicalSystem):
     
         # Vibrational frequency calculation
         # f = (1/2π) * sqrt(G*m/(r*h^2))
-        
         # Calculate the vibrational frequency
+        #TODO: Comnfirm this formula is correct for a uniform disc
         self._properties['vibrational_frequency'] = (
             (constants.G * self.mass / (self.radius * self.thickness**2)).sqrt() /
             (Decimal('2') * constants.PI)

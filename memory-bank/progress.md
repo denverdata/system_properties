@@ -42,12 +42,35 @@ This file tracks the project's progress using a task list format.
 * Removed unnecessary code that converted rotational frequency of 0 to None in disc_properties.py (2025-03-26 15:29:50)
 * Performed repository maintenance by removing the accidentally added embedded git repository (RooFlow) (2025-03-29 05:48:00)
 
+* Modified UniformDisc class to always calculate and display rotational properties regardless of rotation state (2025-03-31 16:26:00)
+* Implemented complete test suite for all system classes (2025-03-31 16:26:00)
+* Added visual plotting capabilities for generated data series (2025-03-31 16:26:00)
+* Designed and implemented data series generation for physical properties (2025-03-31 16:26:00)
+* Removed default console output in favor of configurable output methods (2025-03-31 16:26:00)
+* Added CSV export functionality for generated data series (2025-03-31 16:26:00)
+* Created inertia_frequency_plotter.py to visualize data from CSV files without recalculating values (2025-04-01 03:55:00)
+* Created orbital_inertia_frequency_dataprep.py to model specific orbital systems (Cosmic and Quantum) and generate data (2025-04-01 04:40:00)
+* Created orbital_inertia_frequency_plotter.py to visualize orbital system relationships (2025-04-01 04:40:00)
+* Implemented Cosmic System (Sun-Earth) with varying orbital radii relative to Schwarzschild radius (2025-04-01 04:40:00)
+* Implemented Quantum System (Hydrogen atom) with varying orbital radii relative to Schwarzschild radius (2025-04-01 04:40:00)
+* Updated orbital_inertia_frequency_dataprep.py to properly include orbital frequency in displayed properties and data export (2025-04-01 17:53:16)
+* Updated orbital_inertia_frequency_plotter.py to properly visualize orbital frequency data alongside rotational and harmonic frequencies (2025-04-01 17:54:37)
+
+
+
+* Implemented command-line argument handling in inertia_frequency_plotter.py for flexible data file specification (2025-04-01 03:55:00)
+
+* Updated inertia_frequency_comparison.py with requested taxonomy changes, Small-scale system, and 8-digit precision in scientific notation (2025-03-31 16:26:00)
+
 * Updated inertia_frequency_comparison.py to create a combined plot for both rotational and harmonic frequencies vs inertia, and removed individual system plots (2025-03-28 15:23:00)
 
 * Fixed 'gravity_at_max_radius' property reference issue in uniform_disc.py (2025-03-26 18:57:00)
 
 
 
+
+## Current Tasks
+* No current tasks - all previously planned tasks have been completed (2025-03-31 16:26:00)
 
 ## Current Tasks
 * Implement a complete test suite for all system classes (planned for future release)

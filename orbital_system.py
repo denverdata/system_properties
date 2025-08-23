@@ -201,7 +201,9 @@ class UniformOrbitalSystem(BasePhysicalSystem):
         self._properties['period'] = self._properties['orbital_period']
         
         # Orbital frequency (f = 1/T)
+        # NOTE: the incorrectly named rotational frequency has been preserved 
         self._properties['rotational_frequency'] = Decimal('1') / self._properties['orbital_period']
+        self._properties['orbital_frequency'] = self._properties['rotational_frequency']
         
         # Angular velocity (ω = 2π/T)
         self._properties['angular_velocity'] = (
@@ -358,7 +360,8 @@ class UniformOrbitalSystem(BasePhysicalSystem):
         print(f"Density: {self._format_output(self._properties['density'])} kg/m³")
     
         # Motion properties
-        print(f"Orbital Frequency: {self._format_output(self._properties['rotational_frequency'])} Hz")
+        print(f"Orbital Frequency: {self._format_output(self._properties['orbital_frequency'])} Hz")
+        #print(f"Orbital Frequency: {self._format_output(self._properties['rotational_frequency'])} Hz") #deprecated
         print(f"Orbital Period: {self._format_output(self._properties['period'])} s")
         print(f"Orbital Angular Velocity: {self._format_output(self._properties['angular_velocity'])} rad/s")
         print(f"Orbital Path Velocity: {self._format_output(self._properties['orbital_velocity'])} m/s")
