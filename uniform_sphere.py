@@ -201,6 +201,12 @@ class UniformSphere(BasePhysicalSystem):
         # Linear velocity at edge: v = ω·r = r/I
         # TODO: This should use angular velocity and radius
         self._properties['v_from_1N'] = self.radius / self._properties['moment_of_inertia']
+        
+        # Inertial Density (I/V) - moment of inertia divided by volume
+        self._properties['inertial_density'] = self._properties['moment_of_inertia'] / self._properties['volume']
+        
+        # DeGerlia Compactness (m/r) - mass divided by radius
+        self._properties['degerlia_compactness'] = self.mass / self.radius
     
     def print_properties(self):
         """Print the properties of the uniform sphere."""
@@ -216,6 +222,8 @@ class UniformSphere(BasePhysicalSystem):
         print(f"Volume: {self._format_output(self._properties.get('volume', Decimal('0')))} m³")
         print(f"Moment Of Inertia: {self._format_output(self._properties.get('moment_of_inertia', Decimal('0')))} kg·m²")
         print(f"Density: {self._format_output(self._properties.get('density', Decimal('0')))} kg/m³")
+        print(f"Inertial Density (I/V): {self._format_output(self._properties.get('inertial_density', Decimal('0')))} kg/m")
+        print(f"DeGerlia Compactness (m/r): {self._format_output(self._properties.get('degerlia_compactness', Decimal('0')))} kg/m")
         
         # Rotational properties - always display
         print(f"Rotational Period: {self._format_output(self._properties.get('rotational_period', Decimal('0')))} s")
@@ -223,10 +231,12 @@ class UniformSphere(BasePhysicalSystem):
         print(f"Rotational Tangential Velocity: {self._format_output(self._properties.get('rotational_tangential_velocity', Decimal('0')))} m/s")
         
         # Gravitational properties
-        print(f"Schwarzschild Radius: {self._format_output(self._properties.get('schwarzschild_radius', Decimal('0')))} m")
+        schwarzschild_radius = self._properties.get('schwarzschild_radius', Decimal('0'))
+        print(f"Schwarzschild Radius: {float(schwarzschild_radius):.5e} m")
         time_dilation = self._properties.get('gravitational_time_dilation', Decimal('0'))
         print(f"Gravitational Time Dilation: {time_dilation:.50e} (dimensionless)")
-        print(f"Gravity: {self._format_output(self._properties.get('gravity', Decimal('0')))} m/s²")
+        gravity = self._properties.get('gravity', Decimal('0'))
+        print(f"Gravity: {float(gravity):.5e} m/s²")
         
         # Energy properties - always show in this order
         print(f"Total Potential Energy: {self._format_output(self._properties.get('gravitational_potential_energy', Decimal('0')))} J")
