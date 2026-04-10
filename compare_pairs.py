@@ -27,28 +27,6 @@ def format_full(value):
     return f"{float(Decimal(value)):.5E}"
 
 
-def format_td_ratio(value):
-    """Format gravitational time-dilation ratio.
-
-    Keeps the leading run of 9s plus 5 more significant digits.
-    If there are no leading 9s, falls back to full precision.
-    """
-    val = Decimal(value)
-    s = f"{val:.50E}"
-    mantissa_str, _ = s.split('E')
-    digits_only = mantissa_str.lstrip('-+').replace('.', '')
-    nines_count = 0
-    for c in digits_only:
-        if c == '9':
-            nines_count += 1
-        else:
-            break
-    if nines_count == 0:
-        return format_full(val)
-    sig_figs = min(nines_count + 5, 50)
-    return f"{val:.{sig_figs - 1}E}"
-
-
 def safe(fn, fmt=None):
     """Run fn() and format result, returning '---' on any failure."""
     if fmt is None:
@@ -95,16 +73,19 @@ def compute_row(sys_a_radius, sys_a_mass, sys_b_radius, sys_b_mass):
         'r_s_2 (m)': safe(lambda: rs2),
         'I_1/I_2': safe(lambda: I1 / I2),
         '(I_1/I_2)^(1/5)': safe(lambda: (I1 / I2) ** (Decimal('1') / Decimal('5'))),
-        'D_1/D_2': safe(lambda: (m1 * r2) / (m2 * r1)),
-        'D_1/D_2/D_crit': safe(lambda: ((m1 * r2) / (m2 * r1)) / DEGERLIA_CONSTANT),
-        'gtd_1/gtd_2': safe(lambda: gtd1 / gtd2, fmt=format_td_ratio),
+        'D_2/D_1': safe(lambda: (m2 * r1) / (m1 * r2)),
+        'D_2/D_1/D_crit': safe(lambda: ((m2 * r1) / (m1 * r2)) / DEGERLIA_CONSTANT),
+        'gtd_1/gtd_2': safe(lambda: gtd1 / gtd2, fmt=format_one_minus),
+        '(gtd_1/gtd_2)²': safe(lambda: (gtd1 / gtd2) ** 2, fmt=format_one_minus),
         'm_1/m_2': safe(lambda: m1 / m2),
         '(m_1/m_2)^(1/3)': safe(lambda: (m1 / m2) ** (Decimal('1') / Decimal('3'))),
         'r_1/r_2': safe(lambda: r1 / r2),
+        'sqrt(1 - D_2/D_1/D_crit)': safe(lambda: (Decimal('1') - ((m2 * r1) / (m1 * r2)) / DEGERLIA_CONSTANT).sqrt(), fmt=format_one_minus),
+        'sqrt(1 - r_1/r_2)': safe(lambda: (Decimal('1') - r1 / r2).sqrt(), fmt=format_one_minus),
     }
 
 
-ROW_KEYS = [
+PROPERTY_KEYS = [
     'm_1 (kg)',
     'r_1 (m)',
     'I_1 (kg·m²)',
@@ -115,15 +96,23 @@ ROW_KEYS = [
     'I_2 (kg·m²)',
     'D_2 (kg/m)',
     'r_s_2 (m)',
+]
+
+RATIO_KEYS = [
     'I_1/I_2',
     '(I_1/I_2)^(1/5)',
-    'D_1/D_2',
-    'D_1/D_2/D_crit',
+    'D_2/D_1',
+    'D_2/D_1/D_crit',
     'gtd_1/gtd_2',
+    '(gtd_1/gtd_2)²',
     'm_1/m_2',
     '(m_1/m_2)^(1/3)',
     'r_1/r_2',
+    'sqrt(1 - D_2/D_1/D_crit)',
+    'sqrt(1 - r_1/r_2)',
 ]
+
+ROW_KEYS = PROPERTY_KEYS + RATIO_KEYS
 
 
 def main():
@@ -143,17 +132,30 @@ def main():
         )
         pair_data.append((p['pair_id'], row))
 
-    # Build transposed markdown table:
+    # Build two transposed markdown tables (properties, then ratios):
     # columns = pair labels (across the top)
     # rows = metrics (down the side)
-    headers = ['metric'] + [pid for pid, _ in pair_data]
-    lines = ['| ' + ' | '.join(headers) + ' |',
-             '|' + '|'.join(['---'] * len(headers)) + '|']
-    for key in ROW_KEYS:
-        cells = [row[key] for _, row in pair_data]
-        lines.append('| ' + key + ' | ' + ' | '.join(cells) + ' |')
+    # Only the first (metric_description) column is padded to a fixed width.
+    first_col_header = 'metric_description'
+    all_keys = PROPERTY_KEYS + RATIO_KEYS
+    first_col_width = max(len(first_col_header), *(len(k) for k in all_keys))
 
-    md = '\n'.join(lines) + '\n'
+    headers = [first_col_header] + [pid for pid, _ in pair_data]
+
+    def format_row(first_cell, rest_cells):
+        return '| ' + first_cell.ljust(first_col_width) + ' | ' + ' | '.join(rest_cells) + ' |'
+
+    separator = ('|' + '-' * (first_col_width + 2)
+                 + '|' + '|'.join(['---'] * (len(headers) - 1)) + '|')
+
+    def build_table(keys):
+        lines = [format_row(headers[0], headers[1:]), separator]
+        for key in keys:
+            cells = [row[key] for _, row in pair_data]
+            lines.append(format_row(key, cells))
+        return '\n'.join(lines)
+
+    md = build_table(PROPERTY_KEYS) + '\n\n' + build_table(RATIO_KEYS) + '\n'
 
     with open(OUTPUT_FILE, 'w') as f:
         f.write(md)
