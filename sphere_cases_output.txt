@@ -1,0 +1,240 @@
+
+===== CASE 1 =====
+Name: Case 1
+Radius: 1.00000000e0 m
+Mass: 1.00000000e0 kg
+Rotational Frequency: 0.00000000e0 Hz
+Surface Area: 1.25663706e1 m²
+Volume: 4.18879020e0 m³
+Moment Of Inertia: 4.00000000e-1 kg·m²
+Density: 2.38732415e-1 kg/m³
+Inertial Density (I/V): 9.54929659e-2 kg/m
+DeGerlia Compactness (m/r): 1.00000000e0 kg/m
+Rotational Period: 0.00000000e0 s
+Rotational Angular Velocity: 0.00000000e0 rad/s
+Rotational Tangential Velocity: 0.00000000e0 m/s
+Schwarzschild Radius: 1.48523e-27 m
+Gravitational Time Dilation: 9.99999999999999999999999999257383973088133449814040e-1 (dimensionless)
+Gravity: 6.67430e-11 m/s²
+Total Potential Energy: -6.67430000e-11 J
+Total Kinetic Energy: 0.00000000e0 J
+Total Energy: -6.67430000e-11 J
+Vibrational Frequency: 1.30023842e-6 Hz
+Frequency from 1N·m Torque (1s): 3.97887358e-1 Hz
+Velocity from 1N·m Torque (1s): 2.50000000e0 m/s
+
+===== CASE 2 =====
+Name: Case 2
+Radius: 2.00000000e0 m
+Mass: 8.00000000e0 kg
+Rotational Frequency: 0.00000000e0 Hz
+Surface Area: 5.02654825e1 m²
+Volume: 3.35103216e1 m³
+Moment Of Inertia: 1.28000000e1 kg·m²
+Density: 2.38732415e-1 kg/m³
+Inertial Density (I/V): 3.81971863e-1 kg/m
+DeGerlia Compactness (m/r): 4.00000000e0 kg/m
+Rotational Period: 0.00000000e0 s
+Rotational Angular Velocity: 0.00000000e0 rad/s
+Rotational Tangential Velocity: 0.00000000e0 m/s
+Schwarzschild Radius: 1.18819e-26 m
+Gravitational Time Dilation: 9.99999999999999999999999997029535892352533799256190e-1 (dimensionless)
+Gravity: 1.33486e-10 m/s²
+Total Potential Energy: -2.13577600e-9 J
+Total Kinetic Energy: 0.00000000e0 J
+Total Energy: -2.13577600e-9 J
+Vibrational Frequency: 1.30023842e-6 Hz
+Frequency from 1N·m Torque (1s): 1.24339799e-2 Hz
+Velocity from 1N·m Torque (1s): 1.56250000e-1 m/s
+
+===== CASE 3 =====
+Name: Case 3
+Radius: 1.00000000e7 m
+Mass: 1.00000000e30 kg
+Rotational Frequency: 0.00000000e0 Hz
+Surface Area: 1.25663706e15 m²
+Volume: 4.18879020e21 m³
+Moment Of Inertia: 4.00000000e43 kg·m²
+Density: 2.38732415e8 kg/m³
+Inertial Density (I/V): 9.54929659e21 kg/m
+DeGerlia Compactness (m/r): 1.00000000e23 kg/m
+Rotational Period: 0.00000000e0 s
+Rotational Angular Velocity: 0.00000000e0 rad/s
+Rotational Tangential Velocity: 0.00000000e0 m/s
+Schwarzschild Radius: 1.48523e+03 m
+Gravitational Time Dilation: 9.99925735639711208793287222861197576164969803192580e-1 (dimensionless)
+Gravity: 6.67430e+05 m/s²
+Total Potential Energy: -6.67430000e42 J
+Total Kinetic Energy: 0.00000000e0 J
+Total Energy: -6.67430000e42 J
+Vibrational Frequency: 4.11171490e-2 Hz
+Frequency from 1N·m Torque (1s): 3.97887358e-45 Hz
+Velocity from 1N·m Torque (1s): 2.50000000e-37 m/s
+
+===== CASE 4 =====
+Name: Case 4
+Radius: 1.98031000e-7 m
+Mass: 1.00000000e20 kg
+Rotational Frequency: 0.00000000e0 Hz
+Surface Area: 4.92806270e-13 m²
+Volume: 3.25303062e-20 m³
+Moment Of Inertia: 1.56865108e6 kg·m²
+Density: 3.07405653e39 kg/m³
+Inertial Density (I/V): 4.82212208e25 kg/m
+DeGerlia Compactness (m/r): 5.04971444e26 kg/m
+Rotational Period: 0.00000000e0 s
+Rotational Angular Velocity: 0.00000000e0 rad/s
+Rotational Tangential Velocity: 0.00000000e0 m/s
+Schwarzschild Radius: 1.48523e-07 m
+Gravitational Time Dilation: 5.00000225306222951639529995392042338744285357661780e-1 (dimensionless)
+Gravity: 1.70192e+23 m/s²
+Total Potential Energy: -3.37033091e36 J
+Total Kinetic Energy: 0.00000000e0 J
+Total Energy: -3.37033091e36 J
+Vibrational Frequency: 1.47544567e14 Hz
+Frequency from 1N·m Torque (1s): 1.01459748e-7 Hz
+Velocity from 1N·m Torque (1s): 1.26242861e-13 m/s
+
+===== CASE 5 =====
+Name: Case 5
+Radius: 6.95700000e8 m
+Mass: 1.98850000e30 kg
+Rotational Frequency: 0.00000000e0 Hz
+Surface Area: 6.08210440e18 m²
+Volume: 1.41044001e27 m³
+Moment Of Inertia: 3.84972399e47 kg·m²
+Density: 1.40984373e3 kg/m³
+Inertial Density (I/V): 2.72944894e20 kg/m
+DeGerlia Compactness (m/r): 2.85827224e21 kg/m
+Rotational Period: 0.00000000e0 s
+Rotational Angular Velocity: 0.00000000e0 rad/s
+Rotational Tangential Velocity: 0.00000000e0 m/s
+Schwarzschild Radius: 2.95338e+03 m
+Gravitational Time Dilation: 9.99997877398969771657564740262140864349446268307860e-1 (dimensionless)
+Gravity: 2.74213e+02 m/s²
+Total Potential Energy: -3.79345478e41 J
+Total Kinetic Energy: 0.00000000e0 J
+Total Energy: -3.79345478e41 J
+Vibrational Frequency: 9.99200830e-5 Hz
+Frequency from 1N·m Torque (1s): 4.13419101e-49 Hz
+Velocity from 1N·m Torque (1s): 1.80714254e-39 m/s
+
+===== CASE 6 =====
+Name: Case 6
+Radius: 2.95500000e3 m
+Mass: 1.98850000e30 kg
+Rotational Frequency: 0.00000000e0 Hz
+Surface Area: 1.09729862e8 m²
+Volume: 1.08083914e11 m³
+Moment Of Inertia: 6.94545269e36 kg·m²
+Density: 1.83977423e19 kg/m³
+Inertial Density (I/V): 6.42598181e25 kg/m
+DeGerlia Compactness (m/r): 6.72927242e26 kg/m
+Rotational Period: 0.00000000e0 s
+Rotational Angular Velocity: 0.00000000e0 rad/s
+Rotational Tangential Velocity: 0.00000000e0 m/s
+Schwarzschild Radius: 2.95338e+03 m
+Gravitational Time Dilation: 2.33856867696366072166387345746144068597033346135450e-2 (dimensionless)
+Gravity: 1.51990e+13 m/s²
+Total Potential Energy: -8.93098642e46 J
+Total Kinetic Energy: 0.00000000e0 J
+Total Energy: -8.93098642e46 J
+Vibrational Frequency: 1.14143074e4 Hz
+Frequency from 1N·m Torque (1s): 2.29149849e-38 Hz
+Velocity from 1N·m Torque (1s): 4.25458229e-34 m/s
+
+===== CASE 7 =====
+Name: Case 7
+Radius: 2.95338394e3 m
+Mass: 1.98850000e30 kg
+Rotational Frequency: 0.00000000e0 Hz
+Surface Area: 1.09609875e8 m²
+Volume: 1.07906681e11 m³
+Moment Of Inertia: 6.93785796e36 kg·m²
+Density: 1.84279599e19 kg/m³
+Inertial Density (I/V): 6.42949804e25 kg/m
+DeGerlia Compactness (m/r): 6.73295461e26 kg/m
+Rotational Period: 0.00000000e0 s
+Rotational Angular Velocity: 0.00000000e0 rad/s
+Rotational Tangential Velocity: 0.00000000e0 m/s
+Schwarzschild Radius: 2.95338e+03 m
+Gravitational Time Dilation: 0.00000000000000000000000000000000000000000000000000e+50 (dimensionless)
+Gravity: 1.52157e+13 m/s²
+Total Potential Energy: -8.93587336e46 J
+Total Kinetic Energy: 0.00000000e0 J
+Total Energy: -8.93587336e46 J
+Vibrational Frequency: 1.14236773e4 Hz
+Frequency from 1N·m Torque (1s): 2.29400694e-38 Hz
+Velocity from 1N·m Torque (1s): 4.25691035e-34 m/s
+
+===== CASE 8 =====
+Name: Case 8
+Radius: 1.00000000e8 m
+Mass: 1.00000000e30 kg
+Rotational Frequency: 0.00000000e0 Hz
+Surface Area: 1.25663706e17 m²
+Volume: 4.18879020e24 m³
+Moment Of Inertia: 4.00000000e45 kg·m²
+Density: 2.38732415e5 kg/m³
+Inertial Density (I/V): 9.54929659e20 kg/m
+DeGerlia Compactness (m/r): 1.00000000e22 kg/m
+Rotational Period: 0.00000000e0 s
+Rotational Angular Velocity: 0.00000000e0 rad/s
+Rotational Tangential Velocity: 0.00000000e0 m/s
+Schwarzschild Radius: 1.48523e+03 m
+Gravitational Time Dilation: 9.99992573812156748392869162330577150778353115580450e-1 (dimensionless)
+Gravity: 6.67430e+03 m/s²
+Total Potential Energy: -6.67430000e41 J
+Total Kinetic Energy: 0.00000000e0 J
+Total Energy: -6.67430000e41 J
+Vibrational Frequency: 1.30023842e-3 Hz
+Frequency from 1N·m Torque (1s): 3.97887358e-47 Hz
+Velocity from 1N·m Torque (1s): 2.50000000e-38 m/s
+
+===== CASE 9 =====
+Name: Case 9
+Radius: 1.00000000e8 m
+Mass: 1.00000000e24 kg
+Rotational Frequency: 0.00000000e0 Hz
+Surface Area: 1.25663706e17 m²
+Volume: 4.18879020e24 m³
+Moment Of Inertia: 4.00000000e39 kg·m²
+Density: 2.38732415e-1 kg/m³
+Inertial Density (I/V): 9.54929659e14 kg/m
+DeGerlia Compactness (m/r): 1.00000000e16 kg/m
+Rotational Period: 0.00000000e0 s
+Rotational Angular Velocity: 0.00000000e0 rad/s
+Rotational Tangential Velocity: 0.00000000e0 m/s
+Schwarzschild Radius: 1.48523e-03 m
+Gravitational Time Dilation: 9.99999999992573839730853760569968948273989358418270e-1 (dimensionless)
+Gravity: 6.67430e-03 m/s²
+Total Potential Energy: -6.67430000e29 J
+Total Kinetic Energy: 0.00000000e0 J
+Total Energy: -6.67430000e29 J
+Vibrational Frequency: 1.30023842e-6 Hz
+Frequency from 1N·m Torque (1s): 3.97887358e-41 Hz
+Velocity from 1N·m Torque (1s): 2.50000000e-32 m/s
+
+===== CASE 10 =====
+Name: Case 10
+Radius: 1.00000000e7 m
+Mass: 1.00000000e27 kg
+Rotational Frequency: 0.00000000e0 Hz
+Surface Area: 1.25663706e15 m²
+Volume: 4.18879020e21 m³
+Moment Of Inertia: 4.00000000e40 kg·m²
+Density: 2.38732415e5 kg/m³
+Inertial Density (I/V): 9.54929659e18 kg/m
+DeGerlia Compactness (m/r): 1.00000000e20 kg/m
+Rotational Period: 0.00000000e0 s
+Rotational Angular Velocity: 0.00000000e0 rad/s
+Rotational Tangential Velocity: 0.00000000e0 m/s
+Schwarzschild Radius: 1.48523e+00 m
+Gravitational Time Dilation: 9.99999925738394551420323081145334488683774209633310e-1 (dimensionless)
+Gravity: 6.67430e+02 m/s²
+Total Potential Energy: -6.67430000e36 J
+Total Kinetic Energy: 0.00000000e0 J
+Total Energy: -6.67430000e36 J
+Vibrational Frequency: 1.30023842e-3 Hz
+Frequency from 1N·m Torque (1s): 3.97887358e-42 Hz
+Velocity from 1N·m Torque (1s): 2.50000000e-34 m/s

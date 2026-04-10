@@ -1,0 +1,10 @@
+pair_id,sys_a_radius,sys_a_mass,sys_b_radius,sys_b_mass
+I=I,1e5,1e30,1e8,1e24
+M=M,1e8,1e30,1e5,1e30
+R=R,1e5,1e30,1e5,1e20
+P=P,1e5,1e30,1e7,1e36
+GTD=GTD=.5,1.98030e9,1e36,1.98030e3,1e30
+GTD(M=M,R2=R_s),1e8,1e30,1.48523e3,1e30
+
+
+
