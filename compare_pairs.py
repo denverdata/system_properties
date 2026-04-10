@@ -2,12 +2,12 @@
 Compare pairs of uniform spheres.
 
 Reads pairs from pair_inputs.csv. For each pair, instantiates two
-UniformSphere objects, designates 'small' and 'big' by moment of inertia
-(small = smaller moment of inertia), retrieves values from the spheres,
-computes a row of comparison values, and writes the result as a markdown
-table to pair_comparisons.md (and prints it to stdout).
+UniformSphere objects in the order they appear in the CSV (system 1 =
+sys_a, system 2 = sys_b), retrieves values from the spheres, computes a
+row of comparison values, and writes the result as a markdown table to
+pair_comparisons.md (and prints it to stdout).
 
-All ratios are oriented small / big, in that order, throughout.
+All ratios are oriented system_1 / system_2, in that order, throughout.
 """
 
 import csv
@@ -23,8 +23,8 @@ DEGERLIA_CONSTANT = Decimal('6.73295e26')
 
 
 def format_full(value):
-    """Format Decimal in full-precision scientific E notation."""
-    return f"{Decimal(value):E}"
+    """Format value to 6 significant figures in scientific E notation."""
+    return f"{float(Decimal(value)):.5E}"
 
 
 def format_td_ratio(value):
@@ -49,69 +49,80 @@ def format_td_ratio(value):
     return f"{val:.{sig_figs - 1}E}"
 
 
+def safe(fn, fmt=None):
+    """Run fn() and format result, returning '---' on any failure."""
+    if fmt is None:
+        fmt = format_full
+    try:
+        return fmt(fn())
+    except Exception:
+        return '---'
+
+
 def compute_row(sys_a_radius, sys_a_mass, sys_b_radius, sys_b_mass):
-    """Build the dict of column values for one pair."""
-    a = UniformSphere(sys_a_radius, sys_a_mass)
-    b = UniformSphere(sys_b_radius, sys_b_mass)
+    """Build the dict of column values for one pair.
 
-    Ia = a._properties['moment_of_inertia']
-    Ib = b._properties['moment_of_inertia']
-    tda = a._properties['gravitational_time_dilation']
-    tdb = b._properties['gravitational_time_dilation']
+    System 1 = sys_a, System 2 = sys_b. All ratios oriented 1/2.
+    """
+    try:
+        s1 = UniformSphere(sys_a_radius, sys_a_mass)
+        s2 = UniformSphere(sys_b_radius, sys_b_mass)
+    except Exception:
+        return {key: '---' for key in ROW_KEYS}
 
-    # Designate small/big by moment of inertia
-    if Ia <= Ib:
-        small_sphere, big_sphere = a, b
-        I_small, I_big = Ia, Ib
-        td_small, td_big = tda, tdb
-    else:
-        small_sphere, big_sphere = b, a
-        I_small, I_big = Ib, Ia
-        td_small, td_big = tdb, tda
+    I1 = s1._properties['moment_of_inertia']
+    I2 = s2._properties['moment_of_inertia']
+    rs1 = s1._properties['schwarzschild_radius']
+    rs2 = s2._properties['schwarzschild_radius']
+    gtd1 = s1._properties['gravitational_time_dilation']
+    gtd2 = s2._properties['gravitational_time_dilation']
 
-    m_small = small_sphere.mass
-    r_small = small_sphere.radius
-    m_big = big_sphere.mass
-    r_big = big_sphere.radius
-
-    I_ratio = I_small / I_big
-    I_ratio_fifth = I_ratio ** (Decimal('1') / Decimal('5'))
-    cross = (m_small * r_big) / (m_big * r_small)
-    cross_div = cross / DEGERLIA_CONSTANT
-    td_ratio = td_small / td_big
-    m_ratio = m_small / m_big
-    m_ratio_cube = m_ratio ** (Decimal('1') / Decimal('3'))
-    r_ratio = r_small / r_big
+    m1 = s1.mass
+    r1 = s1.radius
+    m2 = s2.mass
+    r2 = s2.radius
 
     return {
-        'm_small (kg)': format_full(m_small),
-        'r_small (m)': format_full(r_small),
-        'm_big (kg)': format_full(m_big),
-        'r_big (m)': format_full(r_big),
-        'I_s/I_b': format_full(I_ratio),
-        '(I_s/I_b)^(1/5)': format_full(I_ratio_fifth),
-        '(m_s*r_b)/(m_b*r_s)': format_full(cross),
-        '(...) / 6.73295e26': format_full(cross_div),
-        'td_s/td_b': format_td_ratio(td_ratio),
-        'm_s/m_b': format_full(m_ratio),
-        '(m_s/m_b)^(1/3)': format_full(m_ratio_cube),
-        'r_s/r_b': format_full(r_ratio),
+        'm_1 (kg)': safe(lambda: m1),
+        'r_1 (m)': safe(lambda: r1),
+        'I_1 (kg·m²)': safe(lambda: I1),
+        'D_1 (kg/m)': safe(lambda: m1 / r1),
+        'r_s_1 (m)': safe(lambda: rs1),
+        'm_2 (kg)': safe(lambda: m2),
+        'r_2 (m)': safe(lambda: r2),
+        'I_2 (kg·m²)': safe(lambda: I2),
+        'D_2 (kg/m)': safe(lambda: m2 / r2),
+        'r_s_2 (m)': safe(lambda: rs2),
+        'I_1/I_2': safe(lambda: I1 / I2),
+        '(I_1/I_2)^(1/5)': safe(lambda: (I1 / I2) ** (Decimal('1') / Decimal('5'))),
+        'D_1/D_2': safe(lambda: (m1 * r2) / (m2 * r1)),
+        'D_1/D_2/D_crit': safe(lambda: ((m1 * r2) / (m2 * r1)) / DEGERLIA_CONSTANT),
+        'gtd_1/gtd_2': safe(lambda: gtd1 / gtd2, fmt=format_td_ratio),
+        'm_1/m_2': safe(lambda: m1 / m2),
+        '(m_1/m_2)^(1/3)': safe(lambda: (m1 / m2) ** (Decimal('1') / Decimal('3'))),
+        'r_1/r_2': safe(lambda: r1 / r2),
     }
 
 
 ROW_KEYS = [
-    'm_small (kg)',
-    'r_small (m)',
-    'm_big (kg)',
-    'r_big (m)',
-    'I_s/I_b',
-    '(I_s/I_b)^(1/5)',
-    'D_s/D_b',
-    'D_s/D_b/D_crit',
-    'gtd_s/gtd_b',
-    'm_s/m_b',
-    '(m_s/m_b)^(1/3)',
-    'r_s/r_b',
+    'm_1 (kg)',
+    'r_1 (m)',
+    'I_1 (kg·m²)',
+    'D_1 (kg/m)',
+    'r_s_1 (m)',
+    'm_2 (kg)',
+    'r_2 (m)',
+    'I_2 (kg·m²)',
+    'D_2 (kg/m)',
+    'r_s_2 (m)',
+    'I_1/I_2',
+    '(I_1/I_2)^(1/5)',
+    'D_1/D_2',
+    'D_1/D_2/D_crit',
+    'gtd_1/gtd_2',
+    'm_1/m_2',
+    '(m_1/m_2)^(1/3)',
+    'r_1/r_2',
 ]
 
 
