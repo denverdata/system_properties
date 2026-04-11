@@ -27,6 +27,28 @@ def format_full(value):
     return f"{float(Decimal(value)):.5E}"
 
 
+def format_td_ratio(value):
+    """Format gravitational time-dilation ratio.
+
+    Keeps the leading run of 9s plus 5 more significant digits.
+    If there are no leading 9s, falls back to full precision.
+    """
+    val = Decimal(value)
+    s = f"{val:.50E}"
+    mantissa_str, _ = s.split('E')
+    digits_only = mantissa_str.lstrip('-+').replace('.', '')
+    nines_count = 0
+    for c in digits_only:
+        if c == '9':
+            nines_count += 1
+        else:
+            break
+    if nines_count == 0:
+        return format_full(val)
+    sig_figs = min(nines_count + 5, 50)
+    return f"{val:.{sig_figs - 1}E}"
+
+
 def safe(fn, fmt=None):
     """Run fn() and format result, returning '---' on any failure."""
     if fmt is None:
@@ -66,22 +88,24 @@ def compute_row(sys_a_radius, sys_a_mass, sys_b_radius, sys_b_mass):
         'I_1 (kg·m²)': safe(lambda: I1),
         'D_1 (kg/m)': safe(lambda: m1 / r1),
         'r_s_1 (m)': safe(lambda: rs1),
+        'gtd_1': safe(lambda: gtd1, fmt=format_td_ratio),
         'm_2 (kg)': safe(lambda: m2),
         'r_2 (m)': safe(lambda: r2),
         'I_2 (kg·m²)': safe(lambda: I2),
         'D_2 (kg/m)': safe(lambda: m2 / r2),
         'r_s_2 (m)': safe(lambda: rs2),
+        'gtd_2': safe(lambda: gtd2, fmt=format_td_ratio),
         'I_1/I_2': safe(lambda: I1 / I2),
         '(I_1/I_2)^(1/5)': safe(lambda: (I1 / I2) ** (Decimal('1') / Decimal('5'))),
         'D_2/D_1': safe(lambda: (m2 * r1) / (m1 * r2)),
         'D_2/D_1/D_crit': safe(lambda: ((m2 * r1) / (m1 * r2)) / DEGERLIA_CONSTANT),
-        'gtd_1/gtd_2': safe(lambda: gtd1 / gtd2, fmt=format_one_minus),
-        '(gtd_1/gtd_2)²': safe(lambda: (gtd1 / gtd2) ** 2, fmt=format_one_minus),
+        'gtd_1/gtd_2': safe(lambda: gtd1 / gtd2, fmt=format_td_ratio),
+        '(gtd_1/gtd_2)²': safe(lambda: (gtd1 / gtd2) ** 2),
         'm_1/m_2': safe(lambda: m1 / m2),
         '(m_1/m_2)^(1/3)': safe(lambda: (m1 / m2) ** (Decimal('1') / Decimal('3'))),
         'r_1/r_2': safe(lambda: r1 / r2),
-        'sqrt(1 - D_2/D_1/D_crit)': safe(lambda: (Decimal('1') - ((m2 * r1) / (m1 * r2)) / DEGERLIA_CONSTANT).sqrt(), fmt=format_one_minus),
-        'sqrt(1 - r_1/r_2)': safe(lambda: (Decimal('1') - r1 / r2).sqrt(), fmt=format_one_minus),
+        'sqrt(1 - D_2/D_1)': safe(lambda: (Decimal('1') - (m2 * r1) / (m1 * r2)).sqrt(), fmt=format_td_ratio),
+        'sqrt(1 - r_1/r_2)': safe(lambda: (Decimal('1') - r1 / r2).sqrt(), fmt=format_td_ratio),
     }
 
 
@@ -91,11 +115,13 @@ PROPERTY_KEYS = [
     'I_1 (kg·m²)',
     'D_1 (kg/m)',
     'r_s_1 (m)',
+    'gtd_1',
     'm_2 (kg)',
     'r_2 (m)',
     'I_2 (kg·m²)',
     'D_2 (kg/m)',
     'r_s_2 (m)',
+    'gtd_2',
 ]
 
 RATIO_KEYS = [
@@ -108,7 +134,7 @@ RATIO_KEYS = [
     'm_1/m_2',
     '(m_1/m_2)^(1/3)',
     'r_1/r_2',
-    'sqrt(1 - D_2/D_1/D_crit)',
+    'sqrt(1 - D_2/D_1)',
     'sqrt(1 - r_1/r_2)',
 ]
 

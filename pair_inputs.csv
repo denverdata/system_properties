@@ -1,5 +1,5 @@
 pair_id,sys_a_radius,sys_a_mass,sys_b_radius,sys_b_mass
-case1,2.95338e3,1.985e30,6.9570e8,1.985e30
+case1,2.95339e3,1.9885e30,6.9570e8,1.9885e30
 I=I,1e8,1e24,1e5,1e30
 M=M,1e8,1e30,1e5,1e30
 R=R,1e5,1e20,1e5,1e30
