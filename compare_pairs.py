@@ -13,9 +13,29 @@ All ratios are oriented system_1 / system_2, in that order, throughout.
 import csv
 import sys
 from decimal import Decimal, getcontext
+import constants
 from uniform_sphere import UniformSphere
 
 getcontext().prec = 50
+
+
+def resolve_radius_token(value, sys_a_mass, sys_b_mass):
+    """Substitute [r_1_s] or [r_2_s] tokens with the corresponding Schwarzschild
+    radius computed at full Decimal precision from the referenced mass.
+
+    [r_1_s] -> 2 * G * sys_a_mass / c²
+    [r_2_s] -> 2 * G * sys_b_mass / c²
+
+    Any other value is passed through unchanged.
+    """
+    stripped = value.strip() if isinstance(value, str) else value
+    if stripped == '[r_1_s]':
+        m = Decimal(sys_a_mass)
+        return Decimal('2') * constants.G * m / (constants.SPEED_OF_LIGHT ** 2)
+    if stripped == '[r_2_s]':
+        m = Decimal(sys_b_mass)
+        return Decimal('2') * constants.G * m / (constants.SPEED_OF_LIGHT ** 2)
+    return value
 
 DEFAULT_INPUT_FILE = 'pair_inputs.csv'
 OUTPUT_FILE = 'pair_comparisons.md'
@@ -88,12 +108,14 @@ def compute_row(sys_a_radius, sys_a_mass, sys_b_radius, sys_b_mass):
         'r_1 (m)': safe(lambda: r1),
         'I_1 (kg·m²)': safe(lambda: I1),
         'D_1 (kg/m)': safe(lambda: m1 / r1),
+        'D_1_norm': safe(lambda: (m1 / r1) / DEGERLIA_CONSTANT),
         'r_s_1 (m)': safe(lambda: rs1),
         'gtd_1': safe(lambda: gtd1, fmt=format_td_ratio),
         'm_2 (kg)': safe(lambda: m2),
         'r_2 (m)': safe(lambda: r2),
         'I_2 (kg·m²)': safe(lambda: I2),
         'D_2 (kg/m)': safe(lambda: m2 / r2),
+        'D_2_norm': safe(lambda: (m2 / r2) / DEGERLIA_CONSTANT),
         'r_s_2 (m)': safe(lambda: rs2),
         'gtd_2': safe(lambda: gtd2, fmt=format_td_ratio),
         'I_1/I_2': safe(lambda: I1 / I2),
@@ -101,11 +123,11 @@ def compute_row(sys_a_radius, sys_a_mass, sys_b_radius, sys_b_mass):
         'D_2/D_1': safe(lambda: (m2 * r1) / (m1 * r2)),
         'gtd_1/gtd_2': safe(lambda: gtd1 / gtd2, fmt=format_td_ratio),
         '(gtd_1/gtd_2)²': safe(lambda: (gtd1 / gtd2) ** 2),
-        '*GTD=1 - (gtd_1/gtd_2)²': safe(lambda: Decimal('1') - (gtd1 / gtd2) ** 2, fmt=format_td_ratio),
+        '*1 - (gtd_1/gtd_2)²': safe(lambda: Decimal('1') - (gtd1 / gtd2) ** 2, fmt=format_td_ratio),
         '*k_m=m_1/m_2': safe(lambda: m1 / m2),
         '(m_1/m_2)^(1/3)': safe(lambda: (m1 / m2) ** (Decimal('1') / Decimal('3'))),
         '*k_r=r_1/r_2': safe(lambda: r1 / r2),
-        '*k_D=sqrt(1 - D_2/D_1)': safe(lambda: (Decimal('1') - (m2 * r1) / (m1 * r2)).sqrt(), fmt=format_td_ratio),
+        'sqrt(1 - D_2/D_1)': safe(lambda: (Decimal('1') - (m2 * r1) / (m1 * r2)).sqrt(), fmt=format_td_ratio),
         'sqrt(1 - r_1/r_2)': safe(lambda: (Decimal('1') - r1 / r2).sqrt(), fmt=format_td_ratio),
     }
 
@@ -119,6 +141,8 @@ PROPERTY_KEYS = [
     'I_2 (kg·m²)',
     'D_1 (kg/m)',
     'D_2 (kg/m)',
+    'D_1_norm',
+    'D_2_norm',
     'r_s_1 (m)',
     'r_s_2 (m)',
     'gtd_1',
@@ -131,11 +155,11 @@ RATIO_KEYS = [
     'D_2/D_1',
     'gtd_1/gtd_2',
     '(gtd_1/gtd_2)²',
-    '*GTD=1 - (gtd_1/gtd_2)²',
+    '*1 - (gtd_1/gtd_2)²',
     '*k_m=m_1/m_2',
     '(m_1/m_2)^(1/3)',
     '*k_r=r_1/r_2',
-    '*k_D=sqrt(1 - D_2/D_1)',
+    'sqrt(1 - D_2/D_1)',
     'sqrt(1 - r_1/r_2)',
 ]
 
@@ -155,9 +179,13 @@ def main():
 
     pair_data = []  # list of (pair_id, row_dict)
     for p in pairs:
+        sys_a_radius = resolve_radius_token(
+            p['sys_a_radius'], p['sys_a_mass'], p['sys_b_mass'])
+        sys_b_radius = resolve_radius_token(
+            p['sys_b_radius'], p['sys_a_mass'], p['sys_b_mass'])
         row = compute_row(
-            p['sys_a_radius'], p['sys_a_mass'],
-            p['sys_b_radius'], p['sys_b_mass']
+            sys_a_radius, p['sys_a_mass'],
+            sys_b_radius, p['sys_b_mass']
         )
         pair_data.append((p['pair_id'], row))
 

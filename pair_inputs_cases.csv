@@ -1,9 +1,9 @@
 pair_id,sys_a_radius,sys_a_mass,sys_b_radius,sys_b_mass
-case1 (M=M),2.95339e3,1.9885e30,6.9570e8,1.9885e30
+case1 (M=M),[r_1_s],1.9885e30,6.9570e8,1.9885e30
 "Case 2:R=R 30,24-8",1e8,1e30,1e8,1e24
 "Case 3:P=P",1e8,1e30,1e7,1e27
 "Case 4:I=I",1e7,1e32,1e8,1e30
-TDR,1.98031e-7,1e20,1e7,1e30
+General,1.98031e-7,1e20,1e7,1e30
 
 
 
