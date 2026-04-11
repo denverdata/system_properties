@@ -11,12 +11,13 @@ All ratios are oriented system_1 / system_2, in that order, throughout.
 """
 
 import csv
+import sys
 from decimal import Decimal, getcontext
 from uniform_sphere import UniformSphere
 
 getcontext().prec = 50
 
-INPUT_FILE = 'pair_inputs.csv'
+DEFAULT_INPUT_FILE = 'pair_inputs.csv'
 OUTPUT_FILE = 'pair_comparisons.md'
 
 DEGERLIA_CONSTANT = Decimal('6.73295e26')
@@ -142,12 +143,14 @@ ROW_KEYS = PROPERTY_KEYS + RATIO_KEYS
 
 
 def main():
-    with open(INPUT_FILE, newline='') as f:
+    input_file = sys.argv[1] if len(sys.argv) > 1 else DEFAULT_INPUT_FILE
+
+    with open(input_file, newline='') as f:
         reader = csv.DictReader(f)
         pairs = list(reader)
 
     if not pairs:
-        print(f"No pairs found in {INPUT_FILE}")
+        print(f"No pairs found in {input_file}")
         return
 
     pair_data = []  # list of (pair_id, row_dict)
