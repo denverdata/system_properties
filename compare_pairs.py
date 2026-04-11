@@ -101,27 +101,27 @@ def compute_row(sys_a_radius, sys_a_mass, sys_b_radius, sys_b_mass):
         'D_2/D_1': safe(lambda: (m2 * r1) / (m1 * r2)),
         'gtd_1/gtd_2': safe(lambda: gtd1 / gtd2, fmt=format_td_ratio),
         '(gtd_1/gtd_2)²': safe(lambda: (gtd1 / gtd2) ** 2),
-        '1 - (gtd_1/gtd_2)²': safe(lambda: Decimal('1') - (gtd1 / gtd2) ** 2, fmt=format_td_ratio),
-        'm_1/m_2': safe(lambda: m1 / m2),
+        '*GTD=1 - (gtd_1/gtd_2)²': safe(lambda: Decimal('1') - (gtd1 / gtd2) ** 2, fmt=format_td_ratio),
+        '*k_m=m_1/m_2': safe(lambda: m1 / m2),
         '(m_1/m_2)^(1/3)': safe(lambda: (m1 / m2) ** (Decimal('1') / Decimal('3'))),
-        'r_1/r_2': safe(lambda: r1 / r2),
-        'sqrt(1 - D_2/D_1)': safe(lambda: (Decimal('1') - (m2 * r1) / (m1 * r2)).sqrt(), fmt=format_td_ratio),
+        '*k_r=r_1/r_2': safe(lambda: r1 / r2),
+        '*k_D=sqrt(1 - D_2/D_1)': safe(lambda: (Decimal('1') - (m2 * r1) / (m1 * r2)).sqrt(), fmt=format_td_ratio),
         'sqrt(1 - r_1/r_2)': safe(lambda: (Decimal('1') - r1 / r2).sqrt(), fmt=format_td_ratio),
     }
 
 
 PROPERTY_KEYS = [
     'm_1 (kg)',
-    'r_1 (m)',
-    'I_1 (kg·m²)',
-    'D_1 (kg/m)',
-    'r_s_1 (m)',
-    'gtd_1',
     'm_2 (kg)',
+    'r_1 (m)',
     'r_2 (m)',
+    'I_1 (kg·m²)',
     'I_2 (kg·m²)',
+    'D_1 (kg/m)',
     'D_2 (kg/m)',
+    'r_s_1 (m)',
     'r_s_2 (m)',
+    'gtd_1',
     'gtd_2',
 ]
 
@@ -131,11 +131,11 @@ RATIO_KEYS = [
     'D_2/D_1',
     'gtd_1/gtd_2',
     '(gtd_1/gtd_2)²',
-    '1 - (gtd_1/gtd_2)²',
-    'm_1/m_2',
+    '*GTD=1 - (gtd_1/gtd_2)²',
+    '*k_m=m_1/m_2',
     '(m_1/m_2)^(1/3)',
-    'r_1/r_2',
-    'sqrt(1 - D_2/D_1)',
+    '*k_r=r_1/r_2',
+    '*k_D=sqrt(1 - D_2/D_1)',
     'sqrt(1 - r_1/r_2)',
 ]
 
