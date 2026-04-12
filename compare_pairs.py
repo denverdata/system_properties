@@ -20,22 +20,63 @@ getcontext().prec = 50
 
 
 def resolve_radius_token(value, sys_a_mass, sys_b_mass):
-    """Substitute [r_1_s] or [r_2_s] tokens with the corresponding Schwarzschild
-    radius computed at full Decimal precision from the referenced mass.
+    """Substitute [r_1_s] / [r_2_s] tokens (optionally with a decimal
+    multiplier) with the corresponding Schwarzschild radius computed at
+    full Decimal precision from the referenced mass.
 
-    [r_1_s] -> 2 * G * sys_a_mass / c²
-    [r_2_s] -> 2 * G * sys_b_mass / c²
+    Supported syntax:
+        [r_1_s]                -> r_s for sys_a
+        [r_2_s]                -> r_s for sys_b
+        [r_1_s * <number>]     -> r_s for sys_a times <number>
+        [<number> * r_1_s]     -> <number> times r_s for sys_a
+        (same for r_2_s)
 
-    Any other value is passed through unchanged.
+    Whitespace around the operator is allowed. Bad syntax falls through
+    unchanged (downstream parsing will then fail gracefully).
     """
-    stripped = value.strip() if isinstance(value, str) else value
-    if stripped == '[r_1_s]':
-        m = Decimal(sys_a_mass)
+    if not isinstance(value, str):
+        return value
+    stripped = value.strip()
+    if not (stripped.startswith('[') and stripped.endswith(']')):
+        return value
+
+    inner = stripped[1:-1].strip()
+
+    def rs_for(token):
+        if token == 'r_1_s':
+            m = Decimal(sys_a_mass)
+        elif token == 'r_2_s':
+            m = Decimal(sys_b_mass)
+        else:
+            return None
         return Decimal('2') * constants.G * m / (constants.SPEED_OF_LIGHT ** 2)
-    if stripped == '[r_2_s]':
-        m = Decimal(sys_b_mass)
-        return Decimal('2') * constants.G * m / (constants.SPEED_OF_LIGHT ** 2)
-    return value
+
+    # Plain token, no multiplier
+    if '*' not in inner:
+        resolved = rs_for(inner)
+        return resolved if resolved is not None else value
+
+    # Token with a single multiplier
+    parts = [p.strip() for p in inner.split('*')]
+    if len(parts) != 2:
+        return value
+
+    left, right = parts
+    if left in ('r_1_s', 'r_2_s'):
+        token_val = rs_for(left)
+        number_str = right
+    elif right in ('r_1_s', 'r_2_s'):
+        token_val = rs_for(right)
+        number_str = left
+    else:
+        return value
+
+    try:
+        number = Decimal(number_str)
+    except Exception:
+        return value
+
+    return token_val * number
 
 DEFAULT_INPUT_FILE = 'pair_inputs.csv'
 OUTPUT_FILE = 'pair_comparisons.md'
@@ -51,10 +92,17 @@ def format_full(value):
 def format_td_ratio(value):
     """Format gravitational time-dilation ratio.
 
-    Keeps the leading run of 9s plus 5 more significant digits.
-    If there are no leading 9s, falls back to full precision.
+    Only applies the 'leading 9s + 5 digits' rule when the value is a
+    fraction approaching 1 — specifically, when val is in [0.9, 1). In
+    that range the decimal form literally starts "0.9…" and the leading
+    run of 9s is meaningful. For any other value (>= 1, < 0.9, zero,
+    negative, or near-zero with artifactual mantissa 9s), fall back to
+    format_full.
     """
     val = Decimal(value)
+    if not (val >= Decimal('0.9') and val < Decimal('1')):
+        return format_full(val)
+
     s = f"{val:.50E}"
     mantissa_str, _ = s.split('E')
     digits_only = mantissa_str.lstrip('-+').replace('.', '')
@@ -64,8 +112,6 @@ def format_td_ratio(value):
             nines_count += 1
         else:
             break
-    if nines_count == 0:
-        return format_full(val)
     sig_figs = min(nines_count + 5, 50)
     return f"{val:.{sig_figs - 1}E}"
 
@@ -73,7 +119,7 @@ def format_td_ratio(value):
 def safe(fn, fmt=None):
     """Run fn() and format result, returning '---' on any failure."""
     if fmt is None:
-        fmt = format_full
+        fmt = format_td_ratio
     try:
         return fmt(fn())
     except Exception:
@@ -110,25 +156,25 @@ def compute_row(sys_a_radius, sys_a_mass, sys_b_radius, sys_b_mass):
         'D_1 (kg/m)': safe(lambda: m1 / r1),
         'D_1_norm': safe(lambda: (m1 / r1) / DEGERLIA_CONSTANT),
         'r_s_1 (m)': safe(lambda: rs1),
-        'gtd_1': safe(lambda: gtd1, fmt=format_td_ratio),
+        'gtd_1': safe(lambda: gtd1),
         'm_2 (kg)': safe(lambda: m2),
         'r_2 (m)': safe(lambda: r2),
         'I_2 (kg·m²)': safe(lambda: I2),
         'D_2 (kg/m)': safe(lambda: m2 / r2),
         'D_2_norm': safe(lambda: (m2 / r2) / DEGERLIA_CONSTANT),
         'r_s_2 (m)': safe(lambda: rs2),
-        'gtd_2': safe(lambda: gtd2, fmt=format_td_ratio),
+        'gtd_2': safe(lambda: gtd2),
         'I_1/I_2': safe(lambda: I1 / I2),
         '(I_1/I_2)^(1/5)': safe(lambda: (I1 / I2) ** (Decimal('1') / Decimal('5'))),
         'D_2/D_1': safe(lambda: (m2 * r1) / (m1 * r2)),
-        'gtd_1/gtd_2': safe(lambda: gtd1 / gtd2, fmt=format_td_ratio),
+        'gtd_1/gtd_2': safe(lambda: gtd1 / gtd2),
         '(gtd_1/gtd_2)²': safe(lambda: (gtd1 / gtd2) ** 2),
-        '*1 - (gtd_1/gtd_2)²': safe(lambda: Decimal('1') - (gtd1 / gtd2) ** 2, fmt=format_td_ratio),
+        '*1 - (gtd_1/gtd_2)²': safe(lambda: Decimal('1') - (gtd1 / gtd2) ** 2),
         '*k_m=m_1/m_2': safe(lambda: m1 / m2),
         '(m_1/m_2)^(1/3)': safe(lambda: (m1 / m2) ** (Decimal('1') / Decimal('3'))),
         '*k_r=r_1/r_2': safe(lambda: r1 / r2),
-        'sqrt(1 - D_2/D_1)': safe(lambda: (Decimal('1') - (m2 * r1) / (m1 * r2)).sqrt(), fmt=format_td_ratio),
-        'sqrt(1 - r_1/r_2)': safe(lambda: (Decimal('1') - r1 / r2).sqrt(), fmt=format_td_ratio),
+        'sqrt(1 - D_2/D_1)': safe(lambda: (Decimal('1') - (m2 * r1) / (m1 * r2)).sqrt()),
+        'sqrt(1 - r_1/r_2)': safe(lambda: (Decimal('1') - r1 / r2).sqrt()),
     }
 
 
