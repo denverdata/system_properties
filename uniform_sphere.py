@@ -227,6 +227,7 @@ class UniformSphere(BasePhysicalSystem):
         print(f"Density: {self._format_output(self._properties.get('density', Decimal('0')))} kg/m³")
         print(f"Inertial Density (I/V): {self._format_output(self._properties.get('inertial_density', Decimal('0')))} kg/m")
         print(f"DeGerlia Compactness (m/r): {self._format_output(self._properties.get('degerlia_compactness', Decimal('0')))} kg/m")
+        print(f"DeGerlia Compactness Norm (D/D_crit): {self._format_output(self._properties.get('degerlia_compactness_norm', Decimal('0')))} (dimensionless)")
         
         # Rotational properties - always display
         print(f"Rotational Period: {self._format_output(self._properties.get('rotational_period', Decimal('0')))} s")
