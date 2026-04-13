@@ -79,14 +79,13 @@ def resolve_radius_token(value, sys_a_mass, sys_b_mass):
     return token_val * number
 
 DEFAULT_INPUT_FILE = 'pair_inputs.csv'
-OUTPUT_FILE = 'pair_comparisons.md'
-
-DEGERLIA_CONSTANT = Decimal('6.73295e26')
-
 
 def format_full(value):
-    """Format value to 6 significant figures in scientific E notation."""
-    return f"{float(Decimal(value)):.5E}"
+    """Format value to 20 significant figures in scientific E notation."""
+    val = Decimal(value)
+    if val == 0:
+        return f"{float(val):.19E}"
+    return f"{val:.19E}"
 
 
 def format_td_ratio(value):
@@ -112,7 +111,7 @@ def format_td_ratio(value):
             nines_count += 1
         else:
             break
-    sig_figs = min(nines_count + 5, 50)
+    sig_figs = max(min(nines_count + 5, 50), 20)
     return f"{val:.{sig_figs - 1}E}"
 
 
@@ -139,6 +138,10 @@ def compute_row(sys_a_radius, sys_a_mass, sys_b_radius, sys_b_mass):
 
     I1 = s1._properties['moment_of_inertia']
     I2 = s2._properties['moment_of_inertia']
+    D1 = s1._properties['degerlia_compactness']
+    D2 = s2._properties['degerlia_compactness']
+    D1_norm = s1._properties['degerlia_compactness_norm']
+    D2_norm = s2._properties['degerlia_compactness_norm']
     rs1 = s1._properties['schwarzschild_radius']
     rs2 = s2._properties['schwarzschild_radius']
     gtd1 = s1._properties['gravitational_time_dilation']
@@ -153,28 +156,32 @@ def compute_row(sys_a_radius, sys_a_mass, sys_b_radius, sys_b_mass):
         'm_1 (kg)': safe(lambda: m1),
         'r_1 (m)': safe(lambda: r1),
         'I_1 (kg·m²)': safe(lambda: I1),
-        'D_1 (kg/m)': safe(lambda: m1 / r1),
-        'D_1_norm': safe(lambda: (m1 / r1) / DEGERLIA_CONSTANT),
+        'D_1 (kg/m)': safe(lambda: D1),
+        'D_1_norm': safe(lambda: D1_norm),
         'r_s_1 (m)': safe(lambda: rs1),
         'gtd_1': safe(lambda: gtd1),
         'm_2 (kg)': safe(lambda: m2),
         'r_2 (m)': safe(lambda: r2),
         'I_2 (kg·m²)': safe(lambda: I2),
-        'D_2 (kg/m)': safe(lambda: m2 / r2),
-        'D_2_norm': safe(lambda: (m2 / r2) / DEGERLIA_CONSTANT),
+        'D_2 (kg/m)': safe(lambda: D2),
+        'D_2_norm': safe(lambda: D2_norm),
         'r_s_2 (m)': safe(lambda: rs2),
         'gtd_2': safe(lambda: gtd2),
         'I_1/I_2': safe(lambda: I1 / I2),
         '(I_1/I_2)^(1/5)': safe(lambda: (I1 / I2) ** (Decimal('1') / Decimal('5'))),
-        'D_2/D_1': safe(lambda: (m2 * r1) / (m1 * r2)),
-        'gtd_1/gtd_2': safe(lambda: gtd1 / gtd2),
+        '(*k) D_2/D_1': safe(lambda: D2 / D1),
+        '(*k) D_2_norm/D_1_norm': safe(lambda: D2_norm / D1_norm),
+        '(*G) gtd_1/gtd_2': safe(lambda: gtd1 / gtd2),
         '(gtd_1/gtd_2)²': safe(lambda: (gtd1 / gtd2) ** 2),
-        '*1 - (gtd_1/gtd_2)²': safe(lambda: Decimal('1') - (gtd1 / gtd2) ** 2),
-        '*k_m=m_1/m_2': safe(lambda: m1 / m2),
+        '(*G) 1 - (gtd_1/gtd_2)²': safe(lambda: Decimal('1') - (gtd1 / gtd2) ** 2),
+        'sqrt(1 - gtd_1/gtd_2)': safe(lambda: (Decimal('1') - gtd1 / gtd2).sqrt()),
+        'sqrt(1 - (gtd_1/gtd_2)²)': safe(lambda: (Decimal('1') - (gtd1 / gtd2) ** 2).sqrt()),
+        '(*k) k_m=m_1/m_2': safe(lambda: m1 / m2),
         '(m_1/m_2)^(1/3)': safe(lambda: (m1 / m2) ** (Decimal('1') / Decimal('3'))),
-        '*k_r=r_1/r_2': safe(lambda: r1 / r2),
-        'sqrt(1 - D_2/D_1)': safe(lambda: (Decimal('1') - (m2 * r1) / (m1 * r2)).sqrt()),
-        'sqrt(1 - r_1/r_2)': safe(lambda: (Decimal('1') - r1 / r2).sqrt()),
+        '(*k) k_r=r_1/r_2': safe(lambda: r1 / r2),
+        '(*G) sqrt(1 - D_2/D_1)': safe(lambda: (Decimal('1') - D2 / D1).sqrt()),
+        '(*G) sqrt(1 - D_2_norm/D_1_norm)': safe(lambda: (Decimal('1') - D2_norm / D1_norm).sqrt()),
+        '(*G) sqrt(1 - r_1/r_2)': safe(lambda: (Decimal('1') - r1 / r2).sqrt()),
     }
 
 
@@ -198,15 +205,19 @@ PROPERTY_KEYS = [
 RATIO_KEYS = [
     'I_1/I_2',
     '(I_1/I_2)^(1/5)',
-    'D_2/D_1',
-    'gtd_1/gtd_2',
+    '(*k) D_2/D_1',
+    '(*k) D_2_norm/D_1_norm',
+    '(*G) gtd_1/gtd_2',
     '(gtd_1/gtd_2)²',
-    '*1 - (gtd_1/gtd_2)²',
-    '*k_m=m_1/m_2',
+    '(*G) 1 - (gtd_1/gtd_2)²',
+    'sqrt(1 - gtd_1/gtd_2)',
+    'sqrt(1 - (gtd_1/gtd_2)²)',
+    '(*k) k_m=m_1/m_2',
     '(m_1/m_2)^(1/3)',
-    '*k_r=r_1/r_2',
-    'sqrt(1 - D_2/D_1)',
-    'sqrt(1 - r_1/r_2)',
+    '(*k) k_r=r_1/r_2',
+    '(*G) sqrt(1 - D_2/D_1)',
+    '(*G) sqrt(1 - D_2_norm/D_1_norm)',
+    '(*G) sqrt(1 - r_1/r_2)',
 ]
 
 ROW_KEYS = PROPERTY_KEYS + RATIO_KEYS
@@ -214,6 +225,15 @@ ROW_KEYS = PROPERTY_KEYS + RATIO_KEYS
 
 def main():
     input_file = sys.argv[1] if len(sys.argv) > 1 else DEFAULT_INPUT_FILE
+
+    # Derive output filename from input: pair_inputs_cases.csv -> pair_comparisons_cases.md
+    import os
+    base = os.path.basename(input_file)
+    if base.startswith('pair_inputs') and base.endswith('.csv'):
+        suffix = base[len('pair_inputs'):-len('.csv')]  # e.g., '_cases' or ''
+        output_file = f'pair_comparisons{suffix}.md'
+    else:
+        output_file = 'pair_comparisons.md'
 
     with open(input_file, newline='') as f:
         reader = csv.DictReader(f)
@@ -260,7 +280,7 @@ def main():
 
     md = build_table(PROPERTY_KEYS) + '\n\n' + build_table(RATIO_KEYS) + '\n'
 
-    with open(OUTPUT_FILE, 'w') as f:
+    with open(output_file, 'w') as f:
         f.write(md)
 
     print(md)

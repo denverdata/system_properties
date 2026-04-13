@@ -207,6 +207,9 @@ class UniformSphere(BasePhysicalSystem):
         
         # DeGerlia Compactness (m/r) - mass divided by radius
         self._properties['degerlia_compactness'] = self.mass / self.radius
+
+        # Normalized DeGerlia Compactness (D/D_crit) - dimensionless, in [0, 1] for physical systems
+        self._properties['degerlia_compactness_norm'] = self._properties['degerlia_compactness'] / constants.D_CRIT
     
     def print_properties(self):
         """Print the properties of the uniform sphere."""

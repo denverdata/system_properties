@@ -26,4 +26,9 @@ SPEED_OF_LIGHT = Decimal('299792458')  # Exact by definition in SI system
 # CODATA 2018 value with high precision
 BOHR_RADIUS = Decimal('5.29177210903e-11')  # meters
 
+# DeGerlia critical compactness threshold (D_crit) in kg/m
+# D_crit = c²/(2G), the mass-over-radius at the Schwarzschild radius.
+# Stored at 6 significant figures to match G's precision ceiling.
+D_CRIT = Decimal('6.73295e26')
+
 # Other constants can be added as needed
