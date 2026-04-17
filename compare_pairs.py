@@ -7,7 +7,7 @@ sys_a, system 2 = sys_b), retrieves values from the spheres, computes a
 row of comparison values, and writes the result as a markdown table to
 pair_comparisons.md (and prints it to stdout).
 
-All ratios are oriented system_1 / system_2, in that order, throughout.
+All ratios are oriented in the order defined in the csv2, in that order, throughout.
 """
 
 import csv
@@ -113,7 +113,6 @@ def format_td_ratio(value):
             break
     sig_figs = max(min(nines_count + 5, 50), 20)
     return f"{val:.{sig_figs - 1}E}"
-
 
 def clamped_sqrt(val):
     """sqrt with clamp to 0 when argument <= 0 (at or inside Schwarzschild radius)."""

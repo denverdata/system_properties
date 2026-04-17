@@ -1,7 +1,7 @@
 pair_id,sys_a_radius,sys_a_mass,sys_b_radius,sys_b_mass
 M=M,1e5,1e30,1e8,1e30
-"GTD(M=M,R2=R_s)",1.48523e3,1e30,1e8,1e30
-GTD=GTD=.5,1.98030e3,1e30,1.98030e9,1e36
+"GTD(M=M,R2=1.5e3)",1.5e3,1e30,1e8,1e30
+GTD=GTD=.5,2e3,1e30,2e9,1e36
 "R=R 30,20-5",1e5,1e30,1e5,1e20
 I=I,1e5,1e30,1e8,1e24
 P=P,1e5,1e30,1e3,1e22

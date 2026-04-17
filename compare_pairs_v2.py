@@ -8,6 +8,8 @@ row of comparison values, and writes the result as a markdown table to
 pair_comparisons_v2.md (and prints it to stdout).
 
 All ratios are oriented system_1 / system_2, in that order, throughout.
+
+#todo: the above note is incorrect. They are oruebted in order in csv.Or reflectign the larger value as denominator
 """
 
 import csv
@@ -42,6 +44,8 @@ def resolve_radius_token(value, sys_a_mass, sys_b_mass):
 
     inner = stripped[1:-1].strip()
 
+
+    #todo: this funcion is pure shit. It takes two values and then evaluates a token to determine which of those two inputs to calculate the r_s for. How about just take a mass return the r_s for that?
     def rs_for(token):
         if token == 'r_1_s':
             m = Decimal(sys_a_mass)
@@ -49,6 +53,7 @@ def resolve_radius_token(value, sys_a_mass, sys_b_mass):
             m = Decimal(sys_b_mass)
         else:
             return None
+        #todo: you must not calculate your own R-S. You must rely on the full precision result returned from system properties for this object. You already have one for every object.
         return Decimal('2') * constants.G * m / (constants.SPEED_OF_LIGHT ** 2)
 
     # Plain token, no multiplier
