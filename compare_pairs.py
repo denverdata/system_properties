@@ -115,6 +115,11 @@ def format_td_ratio(value):
     return f"{val:.{sig_figs - 1}E}"
 
 
+def clamped_sqrt(val):
+    """sqrt with clamp to 0 when argument <= 0 (at or inside Schwarzschild radius)."""
+    return val.sqrt() if val > 0 else Decimal('0')
+
+
 def safe(fn, fmt=None):
     """Run fn() and format result, returning '---' on any failure."""
     if fmt is None:
@@ -140,8 +145,6 @@ def compute_row(sys_a_radius, sys_a_mass, sys_b_radius, sys_b_mass):
     I2 = s2._properties['moment_of_inertia']
     D1 = s1._properties['degerlia_compactness']
     D2 = s2._properties['degerlia_compactness']
-    D1_norm = s1._properties['degerlia_compactness_norm']
-    D2_norm = s2._properties['degerlia_compactness_norm']
     rs1 = s1._properties['schwarzschild_radius']
     rs2 = s2._properties['schwarzschild_radius']
     gtd1 = s1._properties['gravitational_time_dilation']
@@ -152,36 +155,33 @@ def compute_row(sys_a_radius, sys_a_mass, sys_b_radius, sys_b_mass):
     m2 = s2.mass
     r2 = s2.radius
 
+    # Common r_s for radius-based comparison: use mass from the more compact system
+    m_ref = m1 if D1 >= D2 else m2
+    rs_ref = Decimal('2') * constants.G * m_ref / constants.SPEED_OF_LIGHT ** 2
+    r_small = min(r1, r2)
+    r_big = max(r1, r2)
+
     return {
         'm_1 (kg)': safe(lambda: m1),
         'r_1 (m)': safe(lambda: r1),
         'I_1 (kg·m²)': safe(lambda: I1),
         'D_1 (kg/m)': safe(lambda: D1),
-        'D_1_norm': safe(lambda: D1_norm),
         'r_s_1 (m)': safe(lambda: rs1),
         'gtd_1': safe(lambda: gtd1),
         'm_2 (kg)': safe(lambda: m2),
         'r_2 (m)': safe(lambda: r2),
         'I_2 (kg·m²)': safe(lambda: I2),
         'D_2 (kg/m)': safe(lambda: D2),
-        'D_2_norm': safe(lambda: D2_norm),
         'r_s_2 (m)': safe(lambda: rs2),
         'gtd_2': safe(lambda: gtd2),
         'I_1/I_2': safe(lambda: I1 / I2),
         '(I_1/I_2)^(1/5)': safe(lambda: (I1 / I2) ** (Decimal('1') / Decimal('5'))),
         '(*k) D_2/D_1': safe(lambda: D2 / D1),
-        '(*k) D_2_norm/D_1_norm': safe(lambda: D2_norm / D1_norm),
         '(*G) gtd_1/gtd_2': safe(lambda: gtd1 / gtd2),
-        '(gtd_1/gtd_2)²': safe(lambda: (gtd1 / gtd2) ** 2),
-        '(*G) 1 - (gtd_1/gtd_2)²': safe(lambda: Decimal('1') - (gtd1 / gtd2) ** 2),
-        'sqrt(1 - gtd_1/gtd_2)': safe(lambda: (Decimal('1') - gtd1 / gtd2).sqrt()),
-        'sqrt(1 - (gtd_1/gtd_2)²)': safe(lambda: (Decimal('1') - (gtd1 / gtd2) ** 2).sqrt()),
         '(*k) k_m=m_1/m_2': safe(lambda: m1 / m2),
-        '(m_1/m_2)^(1/3)': safe(lambda: (m1 / m2) ** (Decimal('1') / Decimal('3'))),
         '(*k) k_r=r_1/r_2': safe(lambda: r1 / r2),
-        '(*G) sqrt(1 - D_2/D_1)': safe(lambda: (Decimal('1') - D2 / D1).sqrt()),
-        '(*G) sqrt(1 - D_2_norm/D_1_norm)': safe(lambda: (Decimal('1') - D2_norm / D1_norm).sqrt()),
-        '(*G) sqrt(1 - r_1/r_2)': safe(lambda: (Decimal('1') - r1 / r2).sqrt()),
+        '(*G) sqrt(1-D_small)/sqrt(1-D_big)': safe(lambda: clamped_sqrt(Decimal('1') - Decimal('2') * constants.G * max(D1, D2) / constants.SPEED_OF_LIGHT ** 2) / clamped_sqrt(Decimal('1') - Decimal('2') * constants.G * min(D1, D2) / constants.SPEED_OF_LIGHT ** 2)),
+        '(*G) sqrt(1-r_small)/sqrt(1-r_big)': safe(lambda: clamped_sqrt(Decimal('1') - rs_ref / r_small) / clamped_sqrt(Decimal('1') - rs_ref / r_big)),
     }
 
 
@@ -194,8 +194,6 @@ PROPERTY_KEYS = [
     'I_2 (kg·m²)',
     'D_1 (kg/m)',
     'D_2 (kg/m)',
-    'D_1_norm',
-    'D_2_norm',
     'r_s_1 (m)',
     'r_s_2 (m)',
     'gtd_1',
@@ -206,18 +204,11 @@ RATIO_KEYS = [
     'I_1/I_2',
     '(I_1/I_2)^(1/5)',
     '(*k) D_2/D_1',
-    '(*k) D_2_norm/D_1_norm',
     '(*G) gtd_1/gtd_2',
-    '(gtd_1/gtd_2)²',
-    '(*G) 1 - (gtd_1/gtd_2)²',
-    'sqrt(1 - gtd_1/gtd_2)',
-    'sqrt(1 - (gtd_1/gtd_2)²)',
     '(*k) k_m=m_1/m_2',
-    '(m_1/m_2)^(1/3)',
     '(*k) k_r=r_1/r_2',
-    '(*G) sqrt(1 - D_2/D_1)',
-    '(*G) sqrt(1 - D_2_norm/D_1_norm)',
-    '(*G) sqrt(1 - r_1/r_2)',
+    '(*G) sqrt(1-D_small)/sqrt(1-D_big)',
+    '(*G) sqrt(1-r_small)/sqrt(1-r_big)',
 ]
 
 ROW_KEYS = PROPERTY_KEYS + RATIO_KEYS

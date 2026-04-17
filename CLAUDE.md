@@ -58,7 +58,7 @@ These rules govern all work in this repo:
 
 ### Precision notes
 
-- **`G` is stored at 6 significant figures** (`Decimal('6.67430e-11')` in `constants.py`). Any quantity derived via `G` — including `r_s = 2GM/c²`, `gtd = sqrt(1 − 2GM/(rc²))`, and the `gravitational_time_dilation` property on `UniformSphere` — inherits a ~6-sig-fig precision floor, regardless of the 50-digit Decimal context. This becomes visible when a radius is within a few parts per million of `r_s` (e.g., near-horizon setups).
-- **`D_crit` is a 6-sig-fig literal** (`Decimal('6.73295e26')` in `compare_pairs.py`), not `c²/(2G)` computed at full precision. This is deliberate — it matches `G`'s precision ceiling. The two values agree to about 1 part in 10⁸.
-- **`UniformSphere` clamps `gtd = Decimal('0')`** in `uniform_sphere.py:163-169` when `r ≤ r_s` (i.e., when the sphere is at or inside its own Schwarzschild radius). Any pair-level calculation involving such a system gets the singular value straight through.
-- **Ratios of same-type values strip constants.** `D_1/D_2 = D_1_norm/D_2_norm = (m_1·r_2)/(m_2·r_1)` — `D_crit` cancels in the ratio. But ratios of `gtd` values (which involve a subtraction `1 − D/D_crit` inside a square root) do *not* fully strip `G`; the precision floor persists through them.
+- All constants in `constants.py` are stored at their known precision (e.g., `G` at 6 sig figs). Derived quantities inherit that precision floor.
+- `D_crit = c²/(2G)` in `constants.py`.
+- `UniformSphere` clamps `gtd = 0` when `r ≤ r_s`.
+- `D_1/D_2 = (m_1·r_2)/(m_2·r_1)`. Relative time pace between two systems: `gtd_1/gtd_2`.
