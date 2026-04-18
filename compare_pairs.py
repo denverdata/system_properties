@@ -13,7 +13,7 @@ All ratios are oriented in the order defined in the csv2, in that order, through
 import csv
 import sys
 from decimal import Decimal, getcontext
-import constants
+
 from uniform_sphere import UniformSphere
 
 getcontext().prec = 50
@@ -44,12 +44,13 @@ def resolve_radius_token(value, sys_a_mass, sys_b_mass):
 
     def rs_for(token):
         if token == 'r_1_s':
-            m = Decimal(sys_a_mass)
+            m = sys_a_mass
         elif token == 'r_2_s':
-            m = Decimal(sys_b_mass)
+            m = sys_b_mass
         else:
             return None
-        return Decimal('2') * constants.G * m / (constants.SPEED_OF_LIGHT ** 2)
+        tmp = UniformSphere('1', m)
+        return tmp._properties['schwarzschild_radius']
 
     # Plain token, no multiplier
     if '*' not in inner:
@@ -114,10 +115,6 @@ def format_td_ratio(value):
     sig_figs = max(min(nines_count + 5, 50), 20)
     return f"{val:.{sig_figs - 1}E}"
 
-def clamped_sqrt(val):
-    """sqrt with clamp to 0 when argument <= 0 (at or inside Schwarzschild radius)."""
-    return val.sqrt() if val > 0 else Decimal('0')
-
 
 def safe(fn, fmt=None):
     """Run fn() and format result, returning '---' on any failure."""
@@ -154,9 +151,12 @@ def compute_row(sys_a_radius, sys_a_mass, sys_b_radius, sys_b_mass):
     m2 = s2.mass
     r2 = s2.radius
 
-    # Common r_s for radius-based comparison: use mass from the more compact system
-    m_ref = m1 if D1 >= D2 else m2
-    rs_ref = Decimal('2') * constants.G * m_ref / constants.SPEED_OF_LIGHT ** 2
+    # Sort gtd values for small/big convention
+    gtd_small = min(gtd1, gtd2)
+    gtd_big = max(gtd1, gtd2)
+
+    # r_s from the more compact system for radius-based comparison
+    rs_ref = rs1 if D1 >= D2 else rs2
     r_small = min(r1, r2)
     r_big = max(r1, r2)
 
@@ -179,8 +179,8 @@ def compute_row(sys_a_radius, sys_a_mass, sys_b_radius, sys_b_mass):
         '(*G) gtd_1/gtd_2': safe(lambda: gtd1 / gtd2),
         '(*k) k_m=m_1/m_2': safe(lambda: m1 / m2),
         '(*k) k_r=r_1/r_2': safe(lambda: r1 / r2),
-        '(*G) sqrt(1-D_small)/sqrt(1-D_big)': safe(lambda: clamped_sqrt(Decimal('1') - Decimal('2') * constants.G * max(D1, D2) / constants.SPEED_OF_LIGHT ** 2) / clamped_sqrt(Decimal('1') - Decimal('2') * constants.G * min(D1, D2) / constants.SPEED_OF_LIGHT ** 2)),
-        '(*G) sqrt(1-r_small)/sqrt(1-r_big)': safe(lambda: clamped_sqrt(Decimal('1') - rs_ref / r_small) / clamped_sqrt(Decimal('1') - rs_ref / r_big)),
+        '(*G) sqrt(1-D_small)/sqrt(1-D_big)': safe(lambda: gtd_small / gtd_big),
+        '(*G) sqrt(1-r_small)/sqrt(1-r_big)': safe(lambda: (Decimal('1') - rs_ref / r_small).sqrt() / (Decimal('1') - rs_ref / r_big).sqrt()),
     }
 
 

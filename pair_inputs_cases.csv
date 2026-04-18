@@ -5,7 +5,7 @@ case1b (M=M r2=1e8),1.5e-7,2e30,1e8,2e30
 "Case 3:P=P",1e8,1e30,1e7,1e27
 "Case 4:I=I",1e7,1e32,1e8,1e30
 General,2e-7,1e20,1e7,1e30
-General2,1e-7,1e20,1e7,1e30
+General2,2e-7,1e20,1.5e7,1e30
 
 
 
