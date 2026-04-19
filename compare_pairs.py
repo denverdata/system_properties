@@ -119,7 +119,7 @@ def format_td_ratio(value):
 def safe(fn, fmt=None):
     """Run fn() and format result, returning '---' on any failure."""
     if fmt is None:
-        fmt = format_td_ratio
+        fmt = format_full
     try:
         return fmt(fn())
     except Exception:
