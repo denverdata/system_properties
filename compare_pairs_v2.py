@@ -45,16 +45,15 @@ def resolve_radius_token(value, sys_a_mass, sys_b_mass):
     inner = stripped[1:-1].strip()
 
 
-    #todo: this funcion is pure shit. It takes two values and then evaluates a token to determine which of those two inputs to calculate the r_s for. How about just take a mass return the r_s for that?
     def rs_for(token):
         if token == 'r_1_s':
-            m = Decimal(sys_a_mass)
+            m = sys_a_mass
         elif token == 'r_2_s':
-            m = Decimal(sys_b_mass)
+            m = sys_b_mass
         else:
             return None
-        #todo: you must not calculate your own R-S. You must rely on the full precision result returned from system properties for this object. You already have one for every object.
-        return Decimal('2') * constants.G * m / (constants.SPEED_OF_LIGHT ** 2)
+        tmp = UniformSphere('1', m)
+        return tmp._properties['schwarzschild_radius']
 
     # Plain token, no multiplier
     if '*' not in inner:
@@ -147,6 +146,8 @@ def compute_row(sys_a_radius, sys_a_mass, sys_b_radius, sys_b_mass):
     I2 = s2._properties['moment_of_inertia']
     D1 = s1._properties['degerlia_compactness']
     D2 = s2._properties['degerlia_compactness']
+    Dn1 = s1._properties['degerlia_compactness_norm']
+    Dn2 = s2._properties['degerlia_compactness_norm']
     rs1 = s1._properties['schwarzschild_radius']
     rs2 = s2._properties['schwarzschild_radius']
     gtd1 = s1._properties['gravitational_time_dilation']
@@ -157,9 +158,9 @@ def compute_row(sys_a_radius, sys_a_mass, sys_b_radius, sys_b_mass):
     m2 = s2.mass
     r2 = s2.radius
 
-    # DeGerlia time dilation: dtd = sqrt(D / D_crit)
-    dtd1 = (D1 / constants.D_CRIT).sqrt()
-    dtd2 = (D2 / constants.D_CRIT).sqrt()
+    # DeGerlia time dilation: dtd = sqrt(D_norm)
+    dtd1 = Dn1.sqrt()
+    dtd2 = Dn2.sqrt()
 
     return {
         'm_1 (kg)': safe(lambda: m1),
@@ -170,8 +171,8 @@ def compute_row(sys_a_radius, sys_a_mass, sys_b_radius, sys_b_mass):
         'I_2 (kg·m²)': safe(lambda: I2),
         'D_1 (kg/m)': safe(lambda: D1),
         'D_2 (kg/m)': safe(lambda: D2),
-        'D_1_norm': safe(lambda: D1 / constants.D_CRIT),
-        'D_2_norm': safe(lambda: D2 / constants.D_CRIT),
+        'D_1_norm': safe(lambda: Dn1),
+        'D_2_norm': safe(lambda: Dn2),
         'r_s_1 (m)': safe(lambda: rs1),
         'r_s_2 (m)': safe(lambda: rs2),
         'gtd_1': safe(lambda: gtd1),
@@ -185,10 +186,11 @@ def compute_row(sys_a_radius, sys_a_mass, sys_b_radius, sys_b_mass):
         'dtd_1/dtd_2': safe(lambda: dtd1 / dtd2),
         '(*k) k_m=m_1/m_2': safe(lambda: m1 / m2),
         '(*k) k_r=r_1/r_2': safe(lambda: r1 / r2),
-        'sqrt(1-D_1)/sqrt(1-D_2)': safe(lambda: (Decimal('1') - D1 / constants.D_CRIT).sqrt() / (Decimal('1') - D2 / constants.D_CRIT).sqrt()),
-        'sqrt(1-r_2/r_1)': safe(lambda: (Decimal('1') - r2 / r1).sqrt()),
-        'sqrt(D_1)/sqrt(D_2)': safe(lambda: D1.sqrt() / D2.sqrt()),
+        'sqrt(D_1/D_2)': safe(lambda: (Dn1 / Dn2).sqrt()),
+        'sqrt(D_1)/sqrt(D_2)': safe(lambda: Dn1.sqrt() / Dn2.sqrt()),
         'sqrt(r_2/r_1)': safe(lambda: (r2 / r1).sqrt()),
+        'sqrt(m_1/m_2)': safe(lambda: (m1 / m2).sqrt()),
+        'sqrt(m_1/m_2)*sqrt(r_2/r_1)': safe(lambda: (m1 / m2).sqrt() * (r2 / r1).sqrt()),
     }
 
 
@@ -219,10 +221,11 @@ RATIO_KEYS = [
     'dtd_1/dtd_2',
     '(*k) k_m=m_1/m_2',
     '(*k) k_r=r_1/r_2',
-    'sqrt(1-D_1)/sqrt(1-D_2)',
-    'sqrt(1-r_2/r_1)',
+    'sqrt(D_1/D_2)',
     'sqrt(D_1)/sqrt(D_2)',
     'sqrt(r_2/r_1)',
+    'sqrt(m_1/m_2)',
+    'sqrt(m_1/m_2)*sqrt(r_2/r_1)',
 ]
 
 ROW_KEYS = PROPERTY_KEYS + RATIO_KEYS

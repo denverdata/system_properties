@@ -141,6 +141,8 @@ def compute_row(sys_a_radius, sys_a_mass, sys_b_radius, sys_b_mass):
     I2 = s2._properties['moment_of_inertia']
     D1 = s1._properties['degerlia_compactness']
     D2 = s2._properties['degerlia_compactness']
+    Dn1 = s1._properties['degerlia_compactness_norm']
+    Dn2 = s2._properties['degerlia_compactness_norm']
     rs1 = s1._properties['schwarzschild_radius']
     rs2 = s2._properties['schwarzschild_radius']
     gtd1 = s1._properties['gravitational_time_dilation']
@@ -151,9 +153,9 @@ def compute_row(sys_a_radius, sys_a_mass, sys_b_radius, sys_b_mass):
     m2 = s2.mass
     r2 = s2.radius
 
-    # Sort gtd values for small/big convention
-    gtd_small = min(gtd1, gtd2)
-    gtd_big = max(gtd1, gtd2)
+    # Sort D_norm values for small/big convention
+    Dn_small = min(Dn1, Dn2)
+    Dn_big = max(Dn1, Dn2)
 
     # r_s from the more compact system for radius-based comparison
     rs_ref = rs1 if D1 >= D2 else rs2
@@ -179,8 +181,8 @@ def compute_row(sys_a_radius, sys_a_mass, sys_b_radius, sys_b_mass):
         '(*G) gtd_1/gtd_2': safe(lambda: gtd1 / gtd2),
         '(*k) k_m=m_1/m_2': safe(lambda: m1 / m2),
         '(*k) k_r=r_1/r_2': safe(lambda: r1 / r2),
-        '(*G) sqrt(1-D_small)/sqrt(1-D_big)': safe(lambda: gtd_small / gtd_big),
-        '(*G) sqrt(1-r_small)/sqrt(1-r_big)': safe(lambda: (Decimal('1') - rs_ref / r_small).sqrt() / (Decimal('1') - rs_ref / r_big).sqrt()),
+        '(*G) sqrt(1-D_small)/sqrt(1-D_big)': safe(lambda: (Decimal('1') - Dn_big).sqrt() / (Decimal('1') - Dn_small).sqrt()),
+        '(*G) sqrt(1-rs/r_small)/sqrt(1-rs/r_big)': safe(lambda: (Decimal('1') - rs_ref / r_small).sqrt() / (Decimal('1') - rs_ref / r_big).sqrt()),
     }
 
 
@@ -207,7 +209,7 @@ RATIO_KEYS = [
     '(*k) k_m=m_1/m_2',
     '(*k) k_r=r_1/r_2',
     '(*G) sqrt(1-D_small)/sqrt(1-D_big)',
-    '(*G) sqrt(1-r_small)/sqrt(1-r_big)',
+    '(*G) sqrt(1-rs/r_small)/sqrt(1-rs/r_big)',
 ]
 
 ROW_KEYS = PROPERTY_KEYS + RATIO_KEYS
