@@ -192,8 +192,9 @@ def compute_row(sys_a_radius, sys_a_mass, sys_b_radius, sys_b_mass):
         'sqrt(m_1/m_2)': safe(lambda: (m1 / m2).sqrt()),
         'sqrt(m_1/m_2)*sqrt(r_2/r_1)': safe(lambda: (m1 / m2).sqrt() * (r2 / r1).sqrt()),
         '(dtd_1/dtd_2)²*(r_1/r_2)³': safe(lambda: (dtd1 / dtd2) ** 2 * (r1 / r2) ** 3),
-        'sqrt(m_1²r_1/(m_2²r_2))': safe(lambda: (m1 ** 2 * r1 / (m2 ** 2 * r2)).sqrt()),
+        'sqrt(m_2²r_2/(m_1²r_1))': safe(lambda: (m2 ** 2 * r2 / (m1 ** 2 * r1)).sqrt()),
         'sqrt((I_1/I_2)*(r_2/r_1)³)': safe(lambda: ((I1 / I2) * (r2 / r1) ** 3).sqrt()),
+        'sqrt(1-dtd_1²)/sqrt(1-dtd_2²)': safe(lambda: (Decimal('1') - dtd1 ** 2).sqrt() / (Decimal('1') - dtd2 ** 2).sqrt()),
     }
 
 
@@ -230,8 +231,9 @@ RATIO_KEYS = [
     'sqrt(m_1/m_2)',
     'sqrt(m_1/m_2)*sqrt(r_2/r_1)',
     '(dtd_1/dtd_2)²*(r_1/r_2)³',
-    'sqrt(m_1²r_1/(m_2²r_2))',
+    'sqrt(m_2²r_2/(m_1²r_1))',
     'sqrt((I_1/I_2)*(r_2/r_1)³)',
+    'sqrt(1-dtd_1²)/sqrt(1-dtd_2²)',
 ]
 
 ROW_KEYS = PROPERTY_KEYS + RATIO_KEYS
