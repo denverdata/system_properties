@@ -3,7 +3,11 @@
     "allow": [
       "Bash(python3:*)",
       "Bash(git config:*)",
-      "Bash(ls:*)"
+      "Bash(ls:*)",
+      "WebSearch",
+      "Bash(cp /Users/tomdegerlia/Develop/system_properties/pair_comparisons_cases.md /Users/tomdegerlia/Develop/academic/academic_InertialRelativity-deriving-gr-sr-from-ste/)",
+      "Bash(cp /Users/tomdegerlia/Develop/system_properties/pair_comparisons_v2_cases.md /Users/tomdegerlia/Develop/academic/academic_InertialRelativity-deriving-gr-sr-from-ste/)",
+      "Bash(cp /Users/tomdegerlia/Develop/system_properties/session_synopsis_2026-04-25.md /Users/tomdegerlia/Develop/academic/academic_InertialRelativity-deriving-gr-sr-from-ste/)"
     ]
   }
 }

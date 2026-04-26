@@ -142,6 +142,8 @@ def compute_row(sys_a_radius, sys_a_mass, sys_b_radius, sys_b_mass):
     except Exception:
         return {key: '---' for key in ROW_KEYS}
 
+    rho1 = s1._properties['density']
+    rho2 = s2._properties['density']
     I1 = s1._properties['moment_of_inertia']
     I2 = s2._properties['moment_of_inertia']
     D1 = s1._properties['degerlia_compactness']
@@ -167,6 +169,8 @@ def compute_row(sys_a_radius, sys_a_mass, sys_b_radius, sys_b_mass):
         'm_2 (kg)': safe(lambda: m2),
         'r_1 (m)': safe(lambda: r1),
         'r_2 (m)': safe(lambda: r2),
+        'ρ_1 (kg/m³)': safe(lambda: rho1),
+        'ρ_2 (kg/m³)': safe(lambda: rho2),
         'I_1 (kg·m²)': safe(lambda: I1),
         'I_2 (kg·m²)': safe(lambda: I2),
         'D_1 (kg/m)': safe(lambda: D1),
@@ -180,10 +184,12 @@ def compute_row(sys_a_radius, sys_a_mass, sys_b_radius, sys_b_mass):
         'dtd_1': safe(lambda: dtd1),
         'dtd_2': safe(lambda: dtd2),
         'I_1/I_2': safe(lambda: I1 / I2),
+        '(I_1/I_2)^(1/2)': safe(lambda: (I1 / I2).sqrt()),
         '(I_1/I_2)^(1/5)': safe(lambda: (I1 / I2) ** (Decimal('1') / Decimal('5'))),
         '(*k) D_2/D_1': safe(lambda: D2 / D1),
         '(*G) gtd_1/gtd_2': safe(lambda: gtd1 / gtd2),
         'dtd_1/dtd_2': safe(lambda: dtd1 / dtd2),
+        '(I_1/I_2)^(1/5)*(ρ_1/ρ_2)^(3/10)': safe(lambda: (I1 / I2) ** (Decimal('1') / Decimal('5')) * (rho1 / rho2) ** (Decimal('3') / Decimal('10'))),
         '(*k) k_m=m_1/m_2': safe(lambda: m1 / m2),
         '(*k) k_r=r_1/r_2': safe(lambda: r1 / r2),
         'sqrt(D_1/D_2)': safe(lambda: (Dn1 / Dn2).sqrt()),
@@ -195,6 +201,7 @@ def compute_row(sys_a_radius, sys_a_mass, sys_b_radius, sys_b_mass):
         'sqrt(m_2²r_2/(m_1²r_1))': safe(lambda: (m2 ** 2 * r2 / (m1 ** 2 * r1)).sqrt()),
         'sqrt((I_1/I_2)*(r_2/r_1)³)': safe(lambda: ((I1 / I2) * (r2 / r1) ** 3).sqrt()),
         'sqrt(1-dtd_1²)/sqrt(1-dtd_2²)': safe(lambda: (Decimal('1') - dtd1 ** 2).sqrt() / (Decimal('1') - dtd2 ** 2).sqrt()),
+        'k_i=(ρ_1/ρ_2)^(1/5)*(r_1/r_2)': safe(lambda: (rho1 / rho2) ** (Decimal('1') / Decimal('5')) * (r1 / r2)),
     }
 
 
@@ -203,6 +210,8 @@ PROPERTY_KEYS = [
     'm_2 (kg)',
     'r_1 (m)',
     'r_2 (m)',
+    'ρ_1 (kg/m³)',
+    'ρ_2 (kg/m³)',
     'I_1 (kg·m²)',
     'I_2 (kg·m²)',
     'D_1 (kg/m)',
@@ -219,10 +228,13 @@ PROPERTY_KEYS = [
 
 RATIO_KEYS = [
     'I_1/I_2',
+    '(I_1/I_2)^(1/2)',
+    'k_i=(ρ_1/ρ_2)^(1/5)*(r_1/r_2)',
     '(I_1/I_2)^(1/5)',
     '(*k) D_2/D_1',
     '(*G) gtd_1/gtd_2',
     'dtd_1/dtd_2',
+    '(I_1/I_2)^(1/5)*(ρ_1/ρ_2)^(3/10)',
     '(*k) k_m=m_1/m_2',
     '(*k) k_r=r_1/r_2',
     'sqrt(D_1/D_2)',
