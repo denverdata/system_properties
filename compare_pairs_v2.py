@@ -193,10 +193,10 @@ def compute_row(sys_a_radius, sys_a_mass, sys_b_radius, sys_b_mass):
         '(*k) k_m=m_1/m_2': safe(lambda: m1 / m2),
         '(*k) k_r=r_1/r_2': safe(lambda: r1 / r2),
         'sqrt(D_1/D_2)': safe(lambda: (Dn1 / Dn2).sqrt()),
-        'sqrt(D_1)/sqrt(D_2)': safe(lambda: Dn1.sqrt() / Dn2.sqrt()),
         'sqrt(r_2/r_1)': safe(lambda: (r2 / r1).sqrt()),
         'sqrt(m_1/m_2)': safe(lambda: (m1 / m2).sqrt()),
-        'sqrt(m_1/m_2)*sqrt(r_2/r_1)': safe(lambda: (m1 / m2).sqrt() * (r2 / r1).sqrt()),
+        'sqrt((m_1·r_2)/(m_2·r_1))': safe(lambda: ((m1 * r2) / (m2 * r1)).sqrt()),
+        '(m_2·r_1)/(m_1·r_2)': safe(lambda: (m2 * r1) / (m1 * r2)),
         '(dtd_1/dtd_2)²*(r_1/r_2)³': safe(lambda: (dtd1 / dtd2) ** 2 * (r1 / r2) ** 3),
         'sqrt(m_2²r_2/(m_1²r_1))': safe(lambda: (m2 ** 2 * r2 / (m1 ** 2 * r1)).sqrt()),
         'sqrt((I_1/I_2)*(r_2/r_1)³)': safe(lambda: ((I1 / I2) * (r2 / r1) ** 3).sqrt()),
@@ -226,27 +226,39 @@ PROPERTY_KEYS = [
     'dtd_2',
 ]
 
-RATIO_KEYS = [
-    'I_1/I_2',
-    '(I_1/I_2)^(1/2)',
-    'k_i=(ρ_1/ρ_2)^(1/5)*(r_1/r_2)',
-    '(I_1/I_2)^(1/5)',
-    '(*k) D_2/D_1',
-    '(*G) gtd_1/gtd_2',
-    'dtd_1/dtd_2',
-    '(I_1/I_2)^(1/5)*(ρ_1/ρ_2)^(3/10)',
-    '(*k) k_m=m_1/m_2',
-    '(*k) k_r=r_1/r_2',
-    'sqrt(D_1/D_2)',
-    'sqrt(D_1)/sqrt(D_2)',
-    'sqrt(r_2/r_1)',
-    'sqrt(m_1/m_2)',
-    'sqrt(m_1/m_2)*sqrt(r_2/r_1)',
-    '(dtd_1/dtd_2)²*(r_1/r_2)³',
-    'sqrt(m_2²r_2/(m_1²r_1))',
-    'sqrt((I_1/I_2)*(r_2/r_1)³)',
-    'sqrt(1-dtd_1²)/sqrt(1-dtd_2²)',
+RATIO_GROUPS = [
+    ('Group 1: Resolves to dtd_1/dtd_2', [
+        'dtd_1/dtd_2',
+        'sqrt(D_1/D_2)',
+        'sqrt((m_1·r_2)/(m_2·r_1))',
+        'sqrt((I_1/I_2)*(r_2/r_1)³)',
+        '(I_1/I_2)^(1/5)*(ρ_1/ρ_2)^(3/10)',
+    ]),
+    ('Group 2: Squared dtd ratio (D_2/D_1 form)', [
+        '(m_2·r_1)/(m_1·r_2)',
+        '(*k) D_2/D_1',
+    ]),
+    ('Group 3: Inertia ratios and k_i', [
+        'I_1/I_2',
+        '(I_1/I_2)^(1/2)',
+        'k_i=(ρ_1/ρ_2)^(1/5)*(r_1/r_2)',
+        '(I_1/I_2)^(1/5)',
+        '(dtd_1/dtd_2)²*(r_1/r_2)³',
+    ]),
+    ('Group 4: gtd ratio', [
+        '(*G) gtd_1/gtd_2',
+        'sqrt(1-dtd_1²)/sqrt(1-dtd_2²)',
+    ]),
+    ('Group 5: Component scale factors', [
+        '(*k) k_m=m_1/m_2',
+        '(*k) k_r=r_1/r_2',
+        'sqrt(r_2/r_1)',
+        'sqrt(m_1/m_2)',
+        'sqrt(m_2²r_2/(m_1²r_1))',
+    ]),
 ]
+
+RATIO_KEYS = [k for _, keys in RATIO_GROUPS for k in keys]
 
 ROW_KEYS = PROPERTY_KEYS + RATIO_KEYS
 
@@ -306,7 +318,11 @@ def main():
             lines.append(format_row(key, cells))
         return '\n'.join(lines)
 
-    md = build_table(PROPERTY_KEYS) + '\n\n' + build_table(RATIO_KEYS) + '\n'
+    ratio_sections = []
+    for group_name, keys in RATIO_GROUPS:
+        ratio_sections.append(f'### {group_name}\n\n' + build_table(keys))
+
+    md = build_table(PROPERTY_KEYS) + '\n\n' + '\n\n'.join(ratio_sections) + '\n'
 
     with open(output_file, 'w') as f:
         f.write(md)
