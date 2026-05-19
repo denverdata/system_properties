@@ -85,11 +85,11 @@ def resolve_radius_token(value, sys_a_mass, sys_b_mass):
 DEFAULT_INPUT_FILE = 'pair_inputs.csv'
 
 def format_full(value):
-    """Format value to 20 significant figures in scientific E notation."""
+    """Format value to 30 significant figures in scientific E notation."""
     val = Decimal(value)
     if val == 0:
-        return f"{float(val):.19E}"
-    return f"{val:.19E}"
+        return f"{float(val):.29E}"
+    return f"{val:.29E}"
 
 
 def format_td_ratio(value):
